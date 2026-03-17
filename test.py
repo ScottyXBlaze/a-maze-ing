@@ -1,28 +1,24 @@
 from mlx import Mlx
-
-def mymouse(button, x, y, mystuff):
-    print(f"Got mouse event! button {button} at {x},{y}.")
-
-def mykey(keynum, mystuff):
-    print(f"Got key {keynum}, and got my stuff back:")
-    print(mystuff)
-    if keynum == 32:
-        m.mlx_mouse_hook(win_ptr, None, None)
-
-def gere_close(dummy):
-    m.mlx_loop_exit(mlx_ptr)
-    
 m = Mlx()
+
+
+def close_window(dummy):
+    m.mlx_loop_exit(mlx_ptr)
+
+
+def draw_grid(param):
+    for x in range(0, 500, 20):
+        for y in range(500):
+            m.mlx_pixel_put(mlx_ptr, win_ptr, x, y, 0x00FF00)
+    for y in range(0, 500, 20):
+        for x in range(500):
+            m.mlx_pixel_put(mlx_ptr, win_ptr, x, y, 0x00FF00)
+    return 0
+
+
 mlx_ptr = m.mlx_init()
-win_ptr = m.mlx_new_window(mlx_ptr, 200, 200, "win title")
-m.mlx_clear_window(mlx_ptr, win_ptr)
-m.mlx_string_put(mlx_ptr, win_ptr, 20, 20, 255, "Hello PyMlx!")
-(ret, w, h) = m.mlx_get_screen_size(mlx_ptr)
-print(f"Got screen size: {w} x {h} .")
+win_ptr = m.mlx_new_window(mlx_ptr, 500, 500, "Grille Fixe")
 
-stuff = [1, 2]
-m.mlx_mouse_hook(win_ptr, mymouse, None)
-m.mlx_key_hook(win_ptr, mykey, stuff)
-m.mlx_hook(win_ptr, 33, 0, gere_close, None)
-
+m.mlx_hook(win_ptr, 33, 0, close_window, None)
+m.mlx_loop_hook(mlx_ptr, draw_grid, None)
 m.mlx_loop(mlx_ptr)
