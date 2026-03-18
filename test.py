@@ -14,20 +14,6 @@ tableau = [
 ]
 
 
-def close_window(dummy):
-    m.mlx_loop_exit(mlx_ptr)
-
-
-def draw_grid(param):
-    for x in range(0, 500, 20):
-        for y in range(500):
-            m.mlx_pixel_put(mlx_ptr, win_ptr, x, y, 0x00FF00)
-    for y in range(0, 500, 20):
-        for x in range(500):
-            m.mlx_pixel_put(mlx_ptr, win_ptr, x, y, 0x00FF00)
-    return 0
-
-
 mlx_ptr = m.mlx_init()
 win_ptr = m.mlx_new_window(mlx_ptr, WINDOWWIDTH, WINDOWHEIGHT, "Titre")
 
@@ -36,7 +22,8 @@ def draw_cells(tableau):
     pos = [0, 0]
     for row in tableau:
         for colons in row:
-            draw(colons, pos)
+            lag = [(pos[0] + 30), (pos[1] + 30)]
+            draw(colons, lag)
             pos[0] += 20
         pos[0] = 0
         pos[1] += 20
