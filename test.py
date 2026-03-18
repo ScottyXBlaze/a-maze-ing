@@ -4,8 +4,13 @@ from settings import WINDOWWIDTH, WINDOWHEIGHT
 m = Mlx()
 
 tableau = [
-    ["9", "5", "1", "5", "3", "9", "1", "5", "3", "9", "5", "5", "1", "7", "9"]
-    # ["e", "b", "a"]
+    list("ffffff"),
+    list("ffffff"),
+    list("ffffff"),
+    list("ffffff"),
+    list("ffffff"),
+    list("ffffff"),
+    list("ffffff"),
 ]
 
 
@@ -42,20 +47,18 @@ def draw(nbr, pos):
     i: int = 0
     while (nbr >> i) != 0:
         if (nbr >> i) & 1 == 1:
-            x: int = 0
-            y: int = 0
             if i == 0:    # Nord
                 for x in range(pos[0], pos[0] + 20):
-                    m.mlx_pixel_put(mlx_ptr, win_ptr, x, y, 0xffffffff)
+                    m.mlx_pixel_put(mlx_ptr, win_ptr, x, pos[1], 0xffffffff)
             if i == 1:    # Est
                 for y in range(pos[1], pos[1] + 20):
-                    m.mlx_pixel_put(mlx_ptr, win_ptr, x + 20, y, 0xffffffff)
+                    m.mlx_pixel_put(mlx_ptr, win_ptr, pos[0] + 20, y, 0xffffffff)
             if i == 2:    # Sud
                 for x in range(pos[0], pos[0] + 20):
-                    m.mlx_pixel_put(mlx_ptr, win_ptr, x, y + 20, 0xffffffff)
+                    m.mlx_pixel_put(mlx_ptr, win_ptr, x, pos[1] + 20, 0xffffffff)
             if i == 3:    # Ouest
                 for y in range(pos[1], pos[1] + 20):
-                    m.mlx_pixel_put(mlx_ptr, win_ptr, x, y, 0xffffffff)
+                    m.mlx_pixel_put(mlx_ptr, win_ptr, pos[0], y, 0xffffffff)
         i += 1
 
 
