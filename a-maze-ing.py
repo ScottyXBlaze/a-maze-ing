@@ -1,6 +1,6 @@
 from mlx import Mlx
 # import random
-from settings import WINDOWWIDTH, WINDOWHEIGHT, WIDTH, HEIGHT
+from settings import WINDOWWIDTH, WINDOWHEIGHT, WIDTH, HEIGHT, CELL_SIZE
 from algo import delete_wall_between, Hunt_and_Kill
 
 
@@ -43,9 +43,9 @@ def draw_cells(tab):
             print(colons, end='')
             lag = [(pos[0] + 30), (pos[1] + 30)]
             draw(colons, lag)
-            pos[0] += 20
+            pos[0] += CELL_SIZE
         pos[0] = 0
-        pos[1] += 20
+        pos[1] += CELL_SIZE
 
 
 def draw(nbr, pos):
@@ -54,28 +54,28 @@ def draw(nbr, pos):
     while (nbr >> i) != 0:
         if (nbr >> i) & 1 == 1:
             if i == 0:    # Nord
-                for x in range(pos[0], pos[0] + 20):
+                for x in range(pos[0], pos[0] + CELL_SIZE):
                     m.mlx_pixel_put(mlx_ptr, win_ptr, x, pos[1], 0xff87ceeb)
             if i == 1:    # Est
-                for y in range(pos[1], pos[1] + 20):
+                for y in range(pos[1], pos[1] + CELL_SIZE):
                     m.mlx_pixel_put(
                         mlx_ptr,
                         win_ptr,
-                        pos[0] + 20,
+                        pos[0] + CELL_SIZE,
                         y,
                         0xffffffff
                     )
             if i == 2:    # Sud
-                for x in range(pos[0], pos[0] + 20):
+                for x in range(pos[0], pos[0] + CELL_SIZE):
                     m.mlx_pixel_put(
                         mlx_ptr,
                         win_ptr,
                         x,
-                        pos[1] + 20,
+                        pos[1] + CELL_SIZE,
                         0xff87ceeb
                     )
             if i == 3:    # Ouest
-                for y in range(pos[1], pos[1] + 20):
+                for y in range(pos[1], pos[1] + CELL_SIZE):
                     m.mlx_pixel_put(mlx_ptr, win_ptr, pos[0], y, 0xffffffff)
         i += 1
 
@@ -85,7 +85,6 @@ def exit_window(_) -> None:
 
 
 tab = ft_generate_grid((WIDTH, HEIGHT))
-print(tab)
 tab = Hunt_and_Kill(tab)
 m.mlx_expose_hook(win_ptr, draw_cells, tab)
 m.mlx_hook(win_ptr, 33, 0, exit_window, None)

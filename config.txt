@@ -1,10 +1,7 @@
-# This is a comment
-# WINDOWHEIGHT=600
-# WINDOWWIDTH=900
 WIDTH=20
 HEIGHT=20
 ENTRY=(200, 200)
 EXIT=(300, 300)
 OUTPUT_FILE=maze.txt
 PERFECT=True
-hello
+

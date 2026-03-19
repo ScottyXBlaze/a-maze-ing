@@ -36,7 +36,6 @@ def delete_wall(tableau, pos, direction):
     # 2 South
     # 3 West (MSB)
     position = bin(int(tableau[pos[0]][pos[1]], 16))[2:].zfill(4)
-    print(f"Before: {position}")
     if direction == "N":
         position = position[:-1] + "0"
     elif direction == "E":
@@ -45,7 +44,6 @@ def delete_wall(tableau, pos, direction):
         position = position[:-3] + "0" + position[-2:]
     elif direction == "W":
         position = "0" + position[1:]
-    print(f"After: {position}")
     tableau[pos[0]][pos[1]] = hex(int(position, 2))[2:].upper()
     return tableau
 
@@ -85,10 +83,8 @@ def generate_path(tableau, pos) -> list:
     
     authorized_directions = check_directions_unvisited(tableau, starting_point)
     
-    print(f"Starting point: {starting_point}, authorized directions: {authorized_directions}")
     while authorized_directions:
         direction = random.choice(authorized_directions)
-        print(f"Chosen direction: {direction}")
         if direction == "N":
             starting_point = (starting_point[0] - 1, starting_point[1])
             tableau = delete_wall_between(tableau, starting_point, (starting_point[0] + 1, starting_point[1])) 
@@ -102,16 +98,13 @@ def generate_path(tableau, pos) -> list:
             starting_point = (starting_point[0], starting_point[1] - 1)
             tableau = delete_wall_between(tableau, starting_point, (starting_point[0], starting_point[1] + 1))
         authorized_directions = check_directions_unvisited(tableau, starting_point)
-        print(f"New position: {starting_point}, authorized directions: {authorized_directions}")
     return tableau
 
 def link_with_visited(tableau, pos):
     visited_directions = check_directions_visited(tableau, pos)
-    print(f"Linking cell at {pos} with visited neighbors: {visited_directions}")
     if not visited_directions:
         return tableau
     direction = random.choice(visited_directions)
-    print(f"Chosen direction to link: {direction}")
     if direction == "N":
         tableau = delete_wall_between(tableau, pos, (pos[0] - 1, pos[1]))
     elif direction == "E":
