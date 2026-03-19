@@ -1,6 +1,7 @@
 from mlx import Mlx
 # import random
-from settings import WINDOWWIDTH, WINDOWHEIGHT, WIDTH, HEIGHT
+from settings import WINDOWWIDTH, WINDOWHEIGHT, WIDTH, HEIGHT, CELL_SIZE
+from algo import delete_wall_between, Hunt_and_Kill
 
 
 m = Mlx()
@@ -19,27 +20,19 @@ m = Mlx()
 #             m.mlx_pixel_put(mlx_ptr, win_ptr, x, y, color)
 
 
-def ft_random(param) -> list:
-    nbr_cl, nbr_lg = param
-    tableau = []
-    for loop in range(0, nbr_cl):
-        j = []
-        for ref in range(0, nbr_lg):
-            temp = j
-            j += format(15, 'X')
-            if len(j) == nbr_cl:
-                break
-            if len(j) > nbr_cl:
-                j = temp
-                while len(j) < nbr_cl:
-                    j[len + 1] = '0'
-                break
-        tableau += [list(j)]
-    return tableau
+def ft_generate_grid(param) -> list:
+    width, height = param
+    grid = []
+    for i in range(height):
+        row = []
+        for j in range(width):
+            row.append("F")
+        grid.append(row)
+    return grid
 
 
 mlx_ptr = m.mlx_init()
-win_ptr = m.mlx_new_window(mlx_ptr, WINDOWWIDTH, WINDOWHEIGHT, "Titre")
+win_ptr = m.mlx_new_window(mlx_ptr, WINDOWWIDTH, WINDOWHEIGHT, "A Maze Ing")
 
 
 def draw_cells(tab):
@@ -50,9 +43,9 @@ def draw_cells(tab):
             print(colons, end='')
             lag = [(pos[0] + 30), (pos[1] + 30)]
             draw(colons, lag)
-            pos[0] += 20
+            pos[0] += CELL_SIZE
         pos[0] = 0
-        pos[1] += 20
+        pos[1] += CELL_SIZE
 
 
 def draw(nbr, pos):
@@ -61,28 +54,28 @@ def draw(nbr, pos):
     while (nbr >> i) != 0:
         if (nbr >> i) & 1 == 1:
             if i == 0:    # Nord
-                for x in range(pos[0], pos[0] + 20):
+                for x in range(pos[0], pos[0] + CELL_SIZE):
                     m.mlx_pixel_put(mlx_ptr, win_ptr, x, pos[1], 0xff87ceeb)
             if i == 1:    # Est
-                for y in range(pos[1], pos[1] + 20):
+                for y in range(pos[1], pos[1] + CELL_SIZE):
                     m.mlx_pixel_put(
                         mlx_ptr,
                         win_ptr,
-                        pos[0] + 20,
+                        pos[0] + CELL_SIZE,
                         y,
                         0xffffffff
                     )
             if i == 2:    # Sud
-                for x in range(pos[0], pos[0] + 20):
+                for x in range(pos[0], pos[0] + CELL_SIZE):
                     m.mlx_pixel_put(
                         mlx_ptr,
                         win_ptr,
                         x,
-                        pos[1] + 20,
+                        pos[1] + CELL_SIZE,
                         0xff87ceeb
                     )
             if i == 3:    # Ouest
-                for y in range(pos[1], pos[1] + 20):
+                for y in range(pos[1], pos[1] + CELL_SIZE):
                     m.mlx_pixel_put(mlx_ptr, win_ptr, pos[0], y, 0xffffffff)
         i += 1
 
@@ -91,11 +84,8 @@ def exit_window(_) -> None:
     m.mlx_loop_exit(mlx_ptr)
 
 
-tab = ft_random((WIDTH, HEIGHT))
+tab = ft_generate_grid((WIDTH, HEIGHT))
+tab = Hunt_and_Kill(tab)
 m.mlx_expose_hook(win_ptr, draw_cells, tab)
-# m.mlx_expose_hook(win_ptr, ft_color, (ENTRY[0], ENTRY[1], HEIGHT, 0xffffffff,
-# "init"))
-# m.mlx_expose_hook(win_ptr, ft_color, (EXIT[0], EXIT[1], HEIGHT, 0xffffffff,
-# "exit"))
 m.mlx_hook(win_ptr, 33, 0, exit_window, None)
 m.mlx_loop(mlx_ptr)
