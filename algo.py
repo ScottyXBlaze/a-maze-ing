@@ -19,23 +19,8 @@ def link_with_visited(tableau, pos):
     return tableau
 
 
-forty_two_position = []    # andramo lancena fona f mande oazy io ref in bdb
-for i in range(3, 0, -1):
-    forty_two_position.append(((WIDTH / 2 - 3), (HEIGHT / 2 - i)))
-    forty_two_position.append(((WIDTH / 2 + 3), (HEIGHT / 2 - i)))
-    forty_two_position.append(((WIDTH / 2 - 1), (HEIGHT / 2 + i)))
-    forty_two_position.append(((WIDTH / 2 + 1), (HEIGHT / 2 + i)))
-    forty_two_position.append(((WIDTH / 2 - i), (HEIGHT / 2)))
-    forty_two_position.append(((WIDTH / 2 + i), (HEIGHT / 2)))
-    forty_two_position.append(((WIDTH / 2 + i), (HEIGHT / 2 + 3)))
-    forty_two_position.append(((WIDTH / 2 + i), (HEIGHT / 2 - 3)))
-
-
 def check_directions_visited(tableau, pos):
     visited = []
-    if pos in forty_two_position:
-        ft_color((pos[0], pos[1], 0xffffffff, "42"))
-        return visited
     if pos[0] > 0 and tableau[pos[0] - 1][pos[1]] != "F":
         visited.append("N")
     if pos[1] < WIDTH - 1 and tableau[pos[0]][pos[1] + 1] != "F":
@@ -135,6 +120,9 @@ def generate_path(tableau, pos) -> list:
         direction = random.choice(authorized_directions)
         if direction == "N":
             starting_point = (starting_point[0] - 1, starting_point[1])
+            if (starting_point in forty_two_position):
+                tableau[starting_point[0]][starting_point[1]] = "F"
+                return tableau
             tableau = delete_wall_between(
                 tableau,
                 starting_point,
@@ -143,6 +131,9 @@ def generate_path(tableau, pos) -> list:
             )
         elif direction == "E":
             starting_point = (starting_point[0], starting_point[1] + 1)
+            if (starting_point in forty_two_position):
+                tableau[starting_point[0]][starting_point[1]] = "F"
+                return tableau
             tableau = delete_wall_between(
                 tableau,
                 starting_point,
@@ -150,6 +141,9 @@ def generate_path(tableau, pos) -> list:
             )
         elif direction == "S":
             starting_point = (starting_point[0] + 1, starting_point[1])
+            if (starting_point in forty_two_position):
+                tableau[starting_point[0]][starting_point[1]] = "F"
+                return tableau
             tableau = delete_wall_between(
                 tableau,
                 starting_point,
@@ -157,6 +151,9 @@ def generate_path(tableau, pos) -> list:
             )
         elif direction == "W":
             starting_point = (starting_point[0], starting_point[1] - 1)
+            if (starting_point in forty_two_position):
+                tableau[starting_point[0]][starting_point[1]] = "F"
+                return tableau
             tableau = delete_wall_between(
                 tableau,
                 starting_point,
@@ -167,6 +164,22 @@ def generate_path(tableau, pos) -> list:
             starting_point
         )
     return tableau
+
+
+forty_two_position = []
+for i in range(3, 0, -1):
+    forty_two_position.append(((WIDTH / 2 - 3), (HEIGHT / 2 - i)))
+    forty_two_position.append(((WIDTH / 2 + 3), (HEIGHT / 2 - i)))
+    forty_two_position.append(((WIDTH / 2 - 1), (HEIGHT / 2 + i)))
+    forty_two_position.append(((WIDTH / 2 + 1), (HEIGHT / 2 + i)))
+    forty_two_position.append(((WIDTH / 2 - i), (HEIGHT / 2)))
+    forty_two_position.append(((WIDTH / 2 + i), (HEIGHT / 2)))
+    forty_two_position.append(((WIDTH / 2 + i), (HEIGHT / 2 + 3)))
+    forty_two_position.append(((WIDTH / 2 + i), (HEIGHT / 2 - 3)))
+
+
+for pos in forty_two_position:
+    ft_color((pos, 0xf6ffffff, 0, "42"))
 
 
 def Hunt_and_Kill(tableau):
@@ -183,5 +196,6 @@ def Hunt_and_Kill(tableau):
             raise Exception(f"No visited neighbors found for cell \
 at {position}")
         position = hunt(tableau)
-
+    for (x, y) in forty_two_position:
+        tableau[int(y)][int(x)] = "F"
     return tableau

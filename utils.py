@@ -13,17 +13,18 @@ win_ptr = m.mlx_new_window(
 
 
 def ft_color(param):
-    x, y, color, init_ex = param
+    x_y, color, lag, init_ex = param
+    x, y = x_y
     print(f"\n {init_ex}: {x}, {y}")
     x *= CELL_SIZE
-    x += 2    # decalage @line ___
+    x += lag    # decalage @line ___
     y *= CELL_SIZE
-    y += 2    # decalage @line |
+    y += lag    # decalage @line |
     temp_x = x
-    while x < CELL_SIZE + temp_x - 3:
+    while x < CELL_SIZE + temp_x - lag:
         temp_y = y
-        while y < CELL_SIZE + temp_y - 3:
-            m.mlx_pixel_put(mlx_ptr, win_ptr, x, y, color)
+        while y < CELL_SIZE + temp_y - lag:
+            m.mlx_pixel_put(mlx_ptr, win_ptr, int(x), int(y), color)
             y += 1
         y = temp_y
         x += 1

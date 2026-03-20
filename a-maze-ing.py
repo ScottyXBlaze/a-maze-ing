@@ -35,7 +35,7 @@ def draw(nbr, pos):
                         win_ptr,
                         pos[0] + CELL_SIZE,
                         y,
-                        0xffffffff
+                        0xff87ceeb
                     )
             if i == 2:    # Sud
                 for x in range(pos[0], pos[0] + CELL_SIZE + 1):
@@ -48,7 +48,7 @@ def draw(nbr, pos):
                     )
             if i == 3:    # Ouest
                 for y in range(pos[1], pos[1] + CELL_SIZE + 1):
-                    m.mlx_pixel_put(mlx_ptr, win_ptr, pos[0], y, 0xffffffff)
+                    m.mlx_pixel_put(mlx_ptr, win_ptr, pos[0], y, 0xff87ceeb)
         i += 1
 
 
@@ -70,8 +70,8 @@ def exit_window(_) -> None:
 
 tab1 = ft_generate_grid()
 tab = Hunt_and_Kill(tab1)
-param_start = (ENTRY[0], ENTRY[1], 0xffff66ff, "Start")
-param_end = (EXIT[0], EXIT[1], 0xffff0000, "end")
+param_start = (ENTRY, 0xffff66ff, 2, "Start")
+param_end = (EXIT, 0xffff0000, 2, "end")
 
 
 def final_maze(param) -> None:
