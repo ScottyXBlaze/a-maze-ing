@@ -1,6 +1,7 @@
 import random
 from settings import WIDTH, HEIGHT
 
+
 def hunt(tableau):
     for i in range(HEIGHT):
         for j in range(WIDTH):
@@ -9,6 +10,7 @@ def hunt(tableau):
                 if visited_neighbors:
                     return (i, j)
     return None
+
 
 def delete_wall_between(tableau, pos1, pos2):
     if pos1[0] == pos2[0]:  # same row
@@ -31,7 +33,7 @@ def delete_wall_between(tableau, pos1, pos2):
 def delete_wall(tableau, pos, direction):
     # direction can be "N", "E", "S", "W"
     # transform the hexa in bits to know which wall to delete
-    # 0 (LSB) North 
+    # 0 (LSB) North
     # 1 East
     # 2 South
     # 3 West (MSB)
@@ -65,13 +67,29 @@ def check_directions_visited(tableau, pos):
 
 def check_directions_unvisited(tableau, pos):
     unvisited = []
-    if pos[0] > 0 and pos[0] < HEIGHT and tableau[pos[0] - 1][pos[1]] == "F":
+    if (
+        pos[0] > 0
+        and pos[0] < HEIGHT
+        and tableau[pos[0] - 1][pos[1]] == "F"
+    ):
         unvisited.append("N")
-    if pos[1] < WIDTH - 1 and pos[1] > 0 and tableau[pos[0]][pos[1] + 1] == "F":
+    if (
+        pos[1] < WIDTH - 1
+        and pos[1] > 0
+        and tableau[pos[0]][pos[1] + 1] == "F"
+    ):
         unvisited.append("E")
-    if pos[0] < HEIGHT - 1 and pos[0] > 0 and tableau[pos[0] + 1][pos[1]] == "F":
+    if (
+        pos[0] < HEIGHT - 1
+        and pos[0] > 0
+        and tableau[pos[0] + 1][pos[1]] == "F"
+    ):
         unvisited.append("S")
-    if pos[1] > 0 and pos[1] < WIDTH and tableau[pos[0]][pos[1] - 1] == "F":
+    if (
+        pos[1] > 0
+        and pos[1] < WIDTH
+        and tableau[pos[0]][pos[1] - 1] == "F"
+    ):
         unvisited.append("W")
     if unvisited:
         return unvisited
@@ -80,25 +98,44 @@ def check_directions_unvisited(tableau, pos):
 
 def generate_path(tableau, pos) -> list:
     starting_point = pos
-    
     authorized_directions = check_directions_unvisited(tableau, starting_point)
-    
     while authorized_directions:
         direction = random.choice(authorized_directions)
         if direction == "N":
             starting_point = (starting_point[0] - 1, starting_point[1])
-            tableau = delete_wall_between(tableau, starting_point, (starting_point[0] + 1, starting_point[1])) 
+            tableau = delete_wall_between(
+                tableau,
+                starting_point,
+                (starting_point[0] + 1,
+                 starting_point[1])
+            )
         elif direction == "E":
             starting_point = (starting_point[0], starting_point[1] + 1)
-            tableau = delete_wall_between(tableau, starting_point, (starting_point[0], starting_point[1] - 1))
+            tableau = delete_wall_between(
+                tableau,
+                starting_point,
+                (starting_point[0], starting_point[1] - 1)
+            )
         elif direction == "S":
             starting_point = (starting_point[0] + 1, starting_point[1])
-            tableau = delete_wall_between(tableau, starting_point, (starting_point[0] - 1, starting_point[1]))
+            tableau = delete_wall_between(
+                tableau,
+                starting_point,
+                (starting_point[0] - 1, starting_point[1])
+            )
         elif direction == "W":
             starting_point = (starting_point[0], starting_point[1] - 1)
-            tableau = delete_wall_between(tableau, starting_point, (starting_point[0], starting_point[1] + 1))
-        authorized_directions = check_directions_unvisited(tableau, starting_point)
+            tableau = delete_wall_between(
+                tableau,
+                starting_point,
+                (starting_point[0], starting_point[1] + 1)
+            )
+        authorized_directions = check_directions_unvisited(
+            tableau,
+            starting_point
+        )
     return tableau
+
 
 def link_with_visited(tableau, pos):
     visited_directions = check_directions_visited(tableau, pos)
@@ -115,6 +152,7 @@ def link_with_visited(tableau, pos):
         tableau = delete_wall_between(tableau, pos, (pos[0], pos[1] - 1))
     return tableau
 
+
 def Hunt_and_Kill(tableau):
     position = random.randint(0, HEIGHT - 1), random.randint(0, WIDTH - 1)
     tableau = generate_path(tableau, position)
@@ -126,7 +164,8 @@ def Hunt_and_Kill(tableau):
             tableau = link_with_visited(tableau, position)
             tableau = generate_path(tableau, position)
         else:
-            raise Exception(f"No visited neighbors found for cell at {position}")
+            raise Exception(f"No visited neighbors found for cell \
+at {position}")
         position = hunt(tableau)
 
     return tableau

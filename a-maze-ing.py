@@ -1,5 +1,4 @@
 from mlx import Mlx
-# import random
 from settings import (
     WINDOWWIDTH,
     WINDOWHEIGHT,
@@ -13,34 +12,23 @@ from algo import Hunt_and_Kill
 
 
 m = Mlx()
+mlx_ptr = m.mlx_init()
+win_ptr = m.mlx_new_window(
+    mlx_ptr,
+    WINDOWWIDTH + 1,
+    WINDOWHEIGHT + 1,
+    "A Maze Ing"
+)
 
 
-def ft_generate_grid(param) -> list:
-    width, height = param
+def ft_generate_grid() -> list:
     grid = []
-    for i in range(height):
+    for _ in range(HEIGHT):
         row = []
-        for j in range(width):
+        for _ in range(WIDTH):
             row.append("F")
         grid.append(row)
     return grid
-
-
-mlx_ptr = m.mlx_init()
-win_ptr = m.mlx_new_window(mlx_ptr, WINDOWWIDTH, WINDOWHEIGHT, "A Maze Ing")
-
-
-def draw_cells(tab):
-    pos = [0, 0]
-    for row in tab:
-        print()
-        for colons in row:
-            print(colons, end='')
-            lag = [pos[0], pos[1]]
-            draw(colons, lag)
-            pos[0] += CELL_SIZE
-        pos[0] = 0
-        pos[1] += CELL_SIZE
 
 
 def draw(nbr, pos):
@@ -75,20 +63,32 @@ def draw(nbr, pos):
         i += 1
 
 
+def draw_cells(tab):
+    pos = [0, 0]
+    for row in tab:
+        print()
+        for colons in row:
+            print(colons, end='')
+            draw(colons, pos)
+            pos[0] += CELL_SIZE
+        pos[0] = 0
+        pos[1] += CELL_SIZE
+
+
 def ft_color(param):
-    x, y, height, color, init_ex = param
+    x, y, color, init_ex = param
     print(f"\n {init_ex}: {x}, {y}")
-    print(height)
-    x *= height
+    print(CELL_SIZE)
+    x *= CELL_SIZE
     print(f"x_{init_ex} = {x}")
     x += 2    # decalage miala @le line ______
-    y *= height
+    y *= CELL_SIZE
     print(f"y_{init_ex} = {y}")
     y += 2    # decalage miala @ le line |
     temp_x = x
-    while x < height + temp_x - 3:
+    while x < CELL_SIZE + temp_x - 3:
         temp_y = y
-        while y < height + temp_y - 3:
+        while y < CELL_SIZE + temp_y - 3:
             m.mlx_pixel_put(mlx_ptr, win_ptr, x, y, color)
             y += 1
         y = temp_y
@@ -99,10 +99,10 @@ def exit_window(_) -> None:
     m.mlx_loop_exit(mlx_ptr)
 
 
-tab = ft_generate_grid((WIDTH, HEIGHT))
+tab = ft_generate_grid()
 tab = Hunt_and_Kill(tab)
-param_start = (ENTRY[0], ENTRY[1], CELL_SIZE, 0xffffd700, "Start")
-param_end = (EXIT[0], EXIT[1], CELL_SIZE, 0xff800080, "end")
+param_start = (ENTRY[0], ENTRY[1], 0xffffd700, "Start")
+param_end = (EXIT[0], EXIT[1], 0xff800080, "end")
 
 
 def final_maze(param) -> None:
