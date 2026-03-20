@@ -77,13 +77,10 @@ def draw_cells(tab):
 def ft_color(param):
     x, y, color, init_ex = param
     print(f"\n {init_ex}: {x}, {y}")
-    print(CELL_SIZE)
     x *= CELL_SIZE
-    print(f"x_{init_ex} = {x}")
-    x += 2    # decalage miala @le line ___
+    x += 2    # decalage @line ___
     y *= CELL_SIZE
-    print(f"y_{init_ex} = {y}")
-    y += 2    # decalage miala @ le line |
+    y += 2    # decalage @line |
     temp_x = x
     while x < CELL_SIZE + temp_x - 3:
         temp_y = y
@@ -98,10 +95,10 @@ def exit_window(_) -> None:
     m.mlx_loop_exit(mlx_ptr)
 
 
-tab = ft_generate_grid()
-tab = Hunt_and_Kill(tab)
+tab1 = ft_generate_grid()
+tab = Hunt_and_Kill(tab1)
 param_start = (ENTRY[0], ENTRY[1], 0xffffd700, "Start")
-param_end = (EXIT[0], EXIT[1], 0xff800080, "end")
+param_end = (EXIT[0], EXIT[1], 0xffff0000, "end")
 
 
 def final_maze(param) -> None:

@@ -2,6 +2,37 @@ import random
 from settings import WIDTH, HEIGHT
 
 
+def link_with_visited(tableau, pos):
+    visited_directions = check_directions_visited(tableau, pos)
+    if not visited_directions:
+        return tableau
+    direction = random.choice(visited_directions)
+    if direction == "N":
+        tableau = delete_wall_between(tableau, pos, (pos[0] - 1, pos[1]))
+    elif direction == "E":
+        tableau = delete_wall_between(tableau, pos, (pos[0], pos[1] + 1))
+    elif direction == "S":
+        tableau = delete_wall_between(tableau, pos, (pos[0] + 1, pos[1]))
+    elif direction == "W":
+        tableau = delete_wall_between(tableau, pos, (pos[0], pos[1] - 1))
+    return tableau
+
+
+def check_directions_visited(tableau, pos):
+    visited = []
+    if pos[0] > 0 and tableau[pos[0] - 1][pos[1]] != "F":
+        visited.append("N")
+    if pos[1] < WIDTH - 1 and tableau[pos[0]][pos[1] + 1] != "F":
+        visited.append("E")
+    if pos[0] < HEIGHT - 1 and tableau[pos[0] + 1][pos[1]] != "F":
+        visited.append("S")
+    if pos[1] > 0 and tableau[pos[0]][pos[1] - 1] != "F":
+        visited.append("W")
+    if visited:
+        return visited
+    return None
+
+
 def hunt(tableau):
     for i in range(HEIGHT):
         for j in range(WIDTH):
@@ -10,24 +41,6 @@ def hunt(tableau):
                 if visited_neighbors:
                     return (i, j)
     return None
-
-
-def delete_wall_between(tableau, pos1, pos2):
-    if pos1[0] == pos2[0]:  # same row
-        if pos1[1] < pos2[1]:  # pos1 is to the left of pos2
-            tableau = delete_wall(tableau, pos1, "E")
-            tableau = delete_wall(tableau, pos2, "W")
-        else:  # pos1 is to the right of pos2
-            tableau = delete_wall(tableau, pos1, "W")
-            tableau = delete_wall(tableau, pos2, "E")
-    else:  # same column
-        if pos1[0] < pos2[0]:  # pos1 is above pos2
-            tableau = delete_wall(tableau, pos1, "S")
-            tableau = delete_wall(tableau, pos2, "N")
-        else:  # pos1 is below pos2
-            tableau = delete_wall(tableau, pos1, "N")
-            tableau = delete_wall(tableau, pos2, "S")
-    return tableau
 
 
 def delete_wall(tableau, pos, direction):
@@ -50,19 +63,22 @@ def delete_wall(tableau, pos, direction):
     return tableau
 
 
-def check_directions_visited(tableau, pos):
-    visited = []
-    if pos[0] > 0 and tableau[pos[0] - 1][pos[1]] != "F":
-        visited.append("N")
-    if pos[1] < WIDTH - 1 and tableau[pos[0]][pos[1] + 1] != "F":
-        visited.append("E")
-    if pos[0] < HEIGHT - 1 and tableau[pos[0] + 1][pos[1]] != "F":
-        visited.append("S")
-    if pos[1] > 0 and tableau[pos[0]][pos[1] - 1] != "F":
-        visited.append("W")
-    if visited:
-        return visited
-    return None
+def delete_wall_between(tableau, pos1, pos2):
+    if pos1[0] == pos2[0]:  # same row
+        if pos1[1] < pos2[1]:  # pos1 is to the left of pos2
+            tableau = delete_wall(tableau, pos1, "E")
+            tableau = delete_wall(tableau, pos2, "W")
+        else:  # pos1 is to the right of pos2
+            tableau = delete_wall(tableau, pos1, "W")
+            tableau = delete_wall(tableau, pos2, "E")
+    else:  # same column
+        if pos1[0] < pos2[0]:  # pos1 is above pos2
+            tableau = delete_wall(tableau, pos1, "S")
+            tableau = delete_wall(tableau, pos2, "N")
+        else:  # pos1 is below pos2
+            tableau = delete_wall(tableau, pos1, "N")
+            tableau = delete_wall(tableau, pos2, "S")
+    return tableau
 
 
 def check_directions_unvisited(tableau, pos):
@@ -134,22 +150,6 @@ def generate_path(tableau, pos) -> list:
             tableau,
             starting_point
         )
-    return tableau
-
-
-def link_with_visited(tableau, pos):
-    visited_directions = check_directions_visited(tableau, pos)
-    if not visited_directions:
-        return tableau
-    direction = random.choice(visited_directions)
-    if direction == "N":
-        tableau = delete_wall_between(tableau, pos, (pos[0] - 1, pos[1]))
-    elif direction == "E":
-        tableau = delete_wall_between(tableau, pos, (pos[0], pos[1] + 1))
-    elif direction == "S":
-        tableau = delete_wall_between(tableau, pos, (pos[0] + 1, pos[1]))
-    elif direction == "W":
-        tableau = delete_wall_between(tableau, pos, (pos[0], pos[1] - 1))
     return tableau
 
 
