@@ -97,7 +97,7 @@ def exit_window(_) -> None:
 
 tab1 = ft_generate_grid()
 tab = Hunt_and_Kill(tab1)
-param_start = (ENTRY[0], ENTRY[1], 0xffffd700, "Start")
+param_start = (ENTRY[0], ENTRY[1], 0xffff66ff, "Start")
 param_end = (EXIT[0], EXIT[1], 0xffff0000, "end")
 
 
