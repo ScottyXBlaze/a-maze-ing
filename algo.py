@@ -154,17 +154,25 @@ def generate_path(tableau, pos) -> list:
     return tableau
 
 
-forty_two_position = []
-for i in range(3, 0, -1):
-    forty_two_position.append(((WIDTH / 2 - 3), (HEIGHT / 2 - i)))
-    forty_two_position.append(((WIDTH / 2 + 3), (HEIGHT / 2 - i)))
-    forty_two_position.append(((WIDTH / 2 - 1), (HEIGHT / 2 + i)))
-    forty_two_position.append(((WIDTH / 2 + 1), (HEIGHT / 2 + i)))
-    forty_two_position.append(((WIDTH / 2 - i), (HEIGHT / 2)))
-    forty_two_position.append(((WIDTH / 2 + i), (HEIGHT / 2)))
-    forty_two_position.append(((WIDTH / 2 + i), (HEIGHT / 2 + 3)))
-    forty_two_position.append(((WIDTH / 2 + i), (HEIGHT / 2 - 3)))
+def get_forty_two_positions():
+    center_x = WIDTH // 2
+    center_y = HEIGHT // 2
+    positions = []
+    for i in range(3, 0, -1):
+        positions.extend([
+            (center_x - 3, center_y - i),
+            (center_x + 3, center_y - i),
+            (center_x - 1, center_y + i),
+            (center_x + 1, center_y + i),
+            (center_x - i, center_y),
+            (center_x + i, center_y),
+            (center_x + i, center_y + 3),
+            (center_x + i, center_y - 3),
+        ])
+    return tuple(positions)
 
+
+forty_two_position = get_forty_two_positions()
 
 for pos in forty_two_position:
     ft_color((pos, 0xf6ffffff, 0, "42"))
@@ -185,5 +193,5 @@ def Hunt_and_Kill(tableau):
 at {position}")
         position = hunt(tableau)
     for (x, y) in forty_two_position:
-        tableau[int(y)][int(x)] = "F"
+        tableau[y][x] = "F"
     return tableau
