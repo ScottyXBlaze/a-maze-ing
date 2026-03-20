@@ -120,9 +120,6 @@ def generate_path(tableau, pos) -> list:
         direction = random.choice(authorized_directions)
         if direction == "N":
             starting_point = (starting_point[0] - 1, starting_point[1])
-            if (starting_point in forty_two_position):
-                tableau[starting_point[0]][starting_point[1]] = "F"
-                return tableau
             tableau = delete_wall_between(
                 tableau,
                 starting_point,
@@ -131,9 +128,6 @@ def generate_path(tableau, pos) -> list:
             )
         elif direction == "E":
             starting_point = (starting_point[0], starting_point[1] + 1)
-            if (starting_point in forty_two_position):
-                tableau[starting_point[0]][starting_point[1]] = "F"
-                return tableau
             tableau = delete_wall_between(
                 tableau,
                 starting_point,
@@ -141,9 +135,6 @@ def generate_path(tableau, pos) -> list:
             )
         elif direction == "S":
             starting_point = (starting_point[0] + 1, starting_point[1])
-            if (starting_point in forty_two_position):
-                tableau[starting_point[0]][starting_point[1]] = "F"
-                return tableau
             tableau = delete_wall_between(
                 tableau,
                 starting_point,
@@ -151,9 +142,6 @@ def generate_path(tableau, pos) -> list:
             )
         elif direction == "W":
             starting_point = (starting_point[0], starting_point[1] - 1)
-            if (starting_point in forty_two_position):
-                tableau[starting_point[0]][starting_point[1]] = "F"
-                return tableau
             tableau = delete_wall_between(
                 tableau,
                 starting_point,
