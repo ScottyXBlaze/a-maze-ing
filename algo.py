@@ -1,4 +1,5 @@
 import random
+from utils import ft_color
 from settings import WIDTH, HEIGHT
 
 
@@ -18,8 +19,23 @@ def link_with_visited(tableau, pos):
     return tableau
 
 
+forty_two_position = []    # andramo lancena fona f mande oazy io ref in bdb
+for i in range(3, 0, -1):
+    forty_two_position.append(((WIDTH / 2 - 3), (HEIGHT / 2 - i)))
+    forty_two_position.append(((WIDTH / 2 + 3), (HEIGHT / 2 - i)))
+    forty_two_position.append(((WIDTH / 2 - 1), (HEIGHT / 2 + i)))
+    forty_two_position.append(((WIDTH / 2 + 1), (HEIGHT / 2 + i)))
+    forty_two_position.append(((WIDTH / 2 - i), (HEIGHT / 2)))
+    forty_two_position.append(((WIDTH / 2 + i), (HEIGHT / 2)))
+    forty_two_position.append(((WIDTH / 2 + i), (HEIGHT / 2 + 3)))
+    forty_two_position.append(((WIDTH / 2 + i), (HEIGHT / 2 - 3)))
+
+
 def check_directions_visited(tableau, pos):
     visited = []
+    if pos in forty_two_position:
+        ft_color((pos[0], pos[1], 0xffffffff, "42"))
+        return visited
     if pos[0] > 0 and tableau[pos[0] - 1][pos[1]] != "F":
         visited.append("N")
     if pos[1] < WIDTH - 1 and tableau[pos[0]][pos[1] + 1] != "F":
