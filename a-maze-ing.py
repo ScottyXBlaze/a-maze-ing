@@ -1,23 +1,18 @@
 from mlx import Mlx
 # import random
-from settings import WINDOWWIDTH, WINDOWHEIGHT, WIDTH, HEIGHT, CELL_SIZE
-from algo import delete_wall_between, Hunt_and_Kill
+from settings import (
+    WINDOWWIDTH,
+    WINDOWHEIGHT,
+    WIDTH,
+    HEIGHT,
+    CELL_SIZE,
+    ENTRY,
+    EXIT
+)
+from algo import Hunt_and_Kill
 
 
 m = Mlx()
-
-
-# def ft_color(param, init_ex):
-#     x, y, height, color, init_ex = param
-#     print(f"\n {init_ex}: {x}, {y}")
-#     while x / height != 0:
-#         x -= 1
-#     while y / height != 0:
-#         y -= 1
-#     temp = x
-#     while x < height + temp:
-#         while y < height + temp:
-#             m.mlx_pixel_put(mlx_ptr, win_ptr, x, y, color)
 
 
 def ft_generate_grid(param) -> list:
@@ -41,7 +36,7 @@ def draw_cells(tab):
         print()
         for colons in row:
             print(colons, end='')
-            lag = [(pos[0] + 30), (pos[1] + 30)]
+            lag = [pos[0], pos[1]]
             draw(colons, lag)
             pos[0] += CELL_SIZE
         pos[0] = 0
@@ -80,12 +75,43 @@ def draw(nbr, pos):
         i += 1
 
 
+def ft_color(param):
+    x, y, height, color, init_ex = param
+    print(f"\n {init_ex}: {x}, {y}")
+    print(height)
+    x *= height
+    print(f"x_{init_ex} = {x}")
+    x += 2    # decalage miala @le line ______
+    y *= height
+    print(f"y_{init_ex} = {y}")
+    y += 2    # decalage miala @ le line |
+    temp_x = x
+    while x < height + temp_x - 3:
+        temp_y = y
+        while y < height + temp_y - 3:
+            m.mlx_pixel_put(mlx_ptr, win_ptr, x, y, color)
+            y += 1
+        y = temp_y
+        x += 1
+
+
 def exit_window(_) -> None:
     m.mlx_loop_exit(mlx_ptr)
 
 
 tab = ft_generate_grid((WIDTH, HEIGHT))
 tab = Hunt_and_Kill(tab)
-m.mlx_expose_hook(win_ptr, draw_cells, tab)
+param_start = (ENTRY[0], ENTRY[1], CELL_SIZE, 0xffffd700, "Start")
+param_end = (EXIT[0], EXIT[1], CELL_SIZE, 0xff800080, "end")
+
+
+def final_maze(param) -> None:
+    tab, param_start, param_end = param
+    draw_cells(tab)
+    ft_color(param_start)
+    ft_color(param_end)
+
+
+m.mlx_expose_hook(win_ptr, final_maze, (tab, param_start, param_end))
 m.mlx_hook(win_ptr, 33, 0, exit_window, None)
 m.mlx_loop(mlx_ptr)
