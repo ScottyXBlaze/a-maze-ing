@@ -1,7 +1,5 @@
 from mlx import Mlx
 from settings import (
-    WINDOWWIDTH,
-    WINDOWHEIGHT,
     WIDTH,
     HEIGHT,
     CELL_SIZE,
@@ -15,8 +13,8 @@ m = Mlx()
 mlx_ptr = m.mlx_init()
 win_ptr = m.mlx_new_window(
     mlx_ptr,
-    WINDOWWIDTH + 1,
-    WINDOWHEIGHT + 1,
+    WIDTH * CELL_SIZE + 1,
+    HEIGHT * CELL_SIZE + 1,
     "A Maze Ing"
 )
 
@@ -37,10 +35,11 @@ def draw(nbr, pos):
     while (nbr >> i) != 0:
         if (nbr >> i) & 1 == 1:
             if i == 0:    # Nord
-                for x in range(pos[0], pos[0] + CELL_SIZE):
+                for x in range(pos[0], pos[0] + CELL_SIZE + 1):
+                    # ajout de 1 pixel pour bien fusionner les 2 lines | ___
                     m.mlx_pixel_put(mlx_ptr, win_ptr, x, pos[1], 0xff87ceeb)
             if i == 1:    # Est
-                for y in range(pos[1], pos[1] + CELL_SIZE):
+                for y in range(pos[1], pos[1] + CELL_SIZE + 1):
                     m.mlx_pixel_put(
                         mlx_ptr,
                         win_ptr,
@@ -49,7 +48,7 @@ def draw(nbr, pos):
                         0xffffffff
                     )
             if i == 2:    # Sud
-                for x in range(pos[0], pos[0] + CELL_SIZE):
+                for x in range(pos[0], pos[0] + CELL_SIZE + 1):
                     m.mlx_pixel_put(
                         mlx_ptr,
                         win_ptr,
@@ -58,7 +57,7 @@ def draw(nbr, pos):
                         0xff87ceeb
                     )
             if i == 3:    # Ouest
-                for y in range(pos[1], pos[1] + CELL_SIZE):
+                for y in range(pos[1], pos[1] + CELL_SIZE + 1):
                     m.mlx_pixel_put(mlx_ptr, win_ptr, pos[0], y, 0xffffffff)
         i += 1
 
@@ -81,7 +80,7 @@ def ft_color(param):
     print(CELL_SIZE)
     x *= CELL_SIZE
     print(f"x_{init_ex} = {x}")
-    x += 2    # decalage miala @le line ______
+    x += 2    # decalage miala @le line ___
     y *= CELL_SIZE
     print(f"y_{init_ex} = {y}")
     y += 2    # decalage miala @ le line |
