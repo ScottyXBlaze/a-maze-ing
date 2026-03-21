@@ -21,13 +21,13 @@ def link_with_visited(tableau, pos):
 
 def check_directions_visited(tableau, pos):
     visited = []
-    if pos[0] > 0 and tableau[pos[0] - 1][pos[1]] != "F":
+    if pos[0] > 0 and tableau[pos[0] - 1][pos[1]] != "F" and tableau[pos[0] - 1][pos[1]] != "42":
         visited.append("N")
-    if pos[1] < WIDTH - 1 and tableau[pos[0]][pos[1] + 1] != "F":
+    if pos[1] < WIDTH - 1 and tableau[pos[0]][pos[1] + 1] != "F" and tableau[pos[0]][pos[1] + 1] != "42":
         visited.append("E")
-    if pos[0] < HEIGHT - 1 and tableau[pos[0] + 1][pos[1]] != "F":
+    if pos[0] < HEIGHT - 1 and tableau[pos[0] + 1][pos[1]] != "F" and tableau[pos[0] + 1][pos[1]] != "42":
         visited.append("S")
-    if pos[1] > 0 and tableau[pos[0]][pos[1] - 1] != "F":
+    if pos[1] > 0 and tableau[pos[0]][pos[1] - 1] != "F" and tableau[pos[0]][pos[1] - 1] != "42":
         visited.append("W")
     if visited:
         return visited
@@ -65,6 +65,8 @@ def delete_wall(tableau, pos, direction):
 
 
 def delete_wall_between(tableau, pos1, pos2):
+    if tableau[pos1[0]][pos1[1]] == "42" or tableau[pos2[0]][pos2[1]] == "42":
+        return tableau
     if pos1[0] == pos2[0]:  # same row
         if pos1[1] < pos2[1]:  # pos1 is to the left of pos2
             tableau = delete_wall(tableau, pos1, "E")
@@ -158,6 +160,8 @@ def get_forty_two_positions():
     center_x = WIDTH // 2
     center_y = HEIGHT // 2
     positions = []
+    if WIDTH <= 8 or HEIGHT <= 8:
+        return tuple(positions)
     for i in range(3, 0, -1):
         positions.extend([
             (center_x - 3, center_y - i),
@@ -179,6 +183,8 @@ for pos in forty_two_position:
 
 
 def Hunt_and_Kill(tableau):
+    for (x, y) in forty_two_position:
+        tableau[y][x] = "42"
     position = random.randint(0, HEIGHT - 1), random.randint(0, WIDTH - 1)
     tableau = generate_path(tableau, position)
 
