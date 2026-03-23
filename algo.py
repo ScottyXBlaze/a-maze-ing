@@ -160,18 +160,18 @@ def get_forty_two_positions():
     center_x = WIDTH // 2
     center_y = HEIGHT // 2
     positions = []
-    if WIDTH <= 8 or HEIGHT <= 8:
+    if WIDTH <= 8 or HEIGHT <= 6:
         return tuple(positions)
     for i in range(3, 0, -1):
         positions.extend([
-            (center_x - 3, center_y - i),
-            (center_x + 3, center_y - i),
-            (center_x - 1, center_y + i),
-            (center_x + 1, center_y + i),
+            (center_x - 3, center_y - i + 1),
+            (center_x + 3, center_y - i + 1),
+            (center_x - 1, center_y + i - 1),
+            (center_x + 1, center_y + i - 1),
             (center_x - i, center_y),
             (center_x + i, center_y),
-            (center_x + i, center_y + 3),
-            (center_x + i, center_y - 3),
+            (center_x + i, center_y + 2),
+            (center_x + i, center_y - 2),
         ])
     return tuple(positions)
 
