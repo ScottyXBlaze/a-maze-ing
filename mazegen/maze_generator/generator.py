@@ -36,22 +36,22 @@ class MazeGenerator:
         Returns:
             set[tuple[int, int]]: all the positions of the logo in the maze
         """
-        center_x = self.width // 2
-        center_y = self.height // 2
+        center_row = self.height // 2
+        center_col = self.width // 2
         positions: list[tuple[int, int]] = []
         if self.width <= 8 or self.height <= 6:
             return set(positions)
         for i in range(3, 0, -1):
             positions.extend(
                 [
-                    (center_x - i + 1, center_y - 3),
-                    (center_x - i + 1, center_y + 3),
-                    (center_x + i - 1, center_y - 1),
-                    (center_x + i - 1, center_y + 1),
-                    (center_x, center_y - i),
-                    (center_x, center_y + i),
-                    (center_x + 2, center_y + i),
-                    (center_x - 2, center_y + i),
+                    (center_row - i + 1, center_col - 3),
+                    (center_row - i + 1, center_col + 3),
+                    (center_row + i - 1, center_col - 1),
+                    (center_row + i - 1, center_col + 1),
+                    (center_row, center_col - i),
+                    (center_row, center_col + i),
+                    (center_row + 2, center_col + i),
+                    (center_row - 2, center_col + i),
                 ]
             )
         return set(positions)
