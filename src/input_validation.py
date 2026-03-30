@@ -82,11 +82,9 @@ def parse_point(value: str) -> tuple[int, int]:
     """
     cleaned = value.strip()
     if not (cleaned.startswith("(") and cleaned.endswith(")")):
-        raise ValueError(
-            f"Invalid point format: {value}. Expected format: (x,y)"
-        )
-
-    x_str, y_str = cleaned[1:-1].split(",")
+        x_str, y_str = cleaned.split(",")
+    else:
+        x_str, y_str = cleaned[1:-1:1].split(",")
     return int(x_str.strip()), int(y_str.strip())
 
 

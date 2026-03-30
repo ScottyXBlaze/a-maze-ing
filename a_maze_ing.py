@@ -1,7 +1,7 @@
 import sys
 from typing import Any
 
-import mlx  # type: ignore[import-untyped]
+import mlx
 
 from mazegen import MazeGenerator
 from src.input_validation import MazeConfig, load_config
