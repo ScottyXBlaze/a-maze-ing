@@ -1,6 +1,5 @@
 from pathlib import Path
 
-
 REQUIRED_KEYS = {"WIDTH", "HEIGHT", "ENTRY", "EXIT", "OUTPUT_FILE", "PERFECT"}
 
 
@@ -38,14 +37,16 @@ def parse_point(value: str) -> tuple[int, int]:
     """
     cleaned = value.strip()
     if not (cleaned.startswith("(") and cleaned.endswith(")")):
-        raise ValueError(f"Invalid point format: {value}. Expected format: (x,y)")
+        raise ValueError(
+            f"Invalid point format: {value}. Expected format: (x,y)"
+            )
 
     x_str, y_str = cleaned[1:-1].split(",")
     return int(x_str.strip()), int(y_str.strip())
 
 
 def parse_line(line: str, config: dict) -> None:
-    """Main function who take all the string to convert them into key/value with a dictionnary
+    """Take all the string to convert them into key/value with a dictionnary
 
     Args:
         line (str): the string we want to convert

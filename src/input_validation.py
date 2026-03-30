@@ -1,13 +1,20 @@
 from pathlib import Path
 
-
-REQUIRED_KEYS = {"WIDTH", "HEIGHT", "ENTRY", "EXIT", "OUTPUT_FILE", "PERFECT", "SEED"}
+REQUIRED_KEYS = {
+    "WIDTH",
+    "HEIGHT",
+    "ENTRY",
+    "EXIT",
+    "OUTPUT_FILE",
+    "PERFECT",
+    "SEED"
+}
 DEFAULT_CONFIG = {
     "WIDTH": 20,
     "HEIGHT": 20,
     "ENTRY": (0, 0),
     "EXIT": (19, 19),
-    "OUTPUT_FILE": "maze.txt",
+    "OUTPUT_FILE": "maze_output.txt",
     "PERFECT": True,
     "SEED": 42,
 }
@@ -47,14 +54,16 @@ def parse_point(value: str) -> tuple[int, int]:
     """
     cleaned = value.strip()
     if not (cleaned.startswith("(") and cleaned.endswith(")")):
-        raise ValueError(f"Invalid point format: {value}. Expected format: (x,y)")
+        raise ValueError(
+            f"Invalid point format: {value}. Expected format: (x,y)"
+        )
 
     x_str, y_str = cleaned[1:-1].split(",")
     return int(x_str.strip()), int(y_str.strip())
 
 
 def parse_line(line: str, config: dict) -> None:
-    """Main function who take all the string to convert them into key/value with a dictionnary
+    """Take all the string to convert them into key/value with a dictionnary
 
     Args:
         line (str): the string we want to convert
@@ -112,7 +121,9 @@ def validate_config(config: dict) -> None:
     if not (0 < config["WIDTH"] <= 100):
         raise ValueError(f"Invalid config value for WIDTH: {config['WIDTH']}")
     if not (0 < config["HEIGHT"] <= 100):
-        raise ValueError(f"Invalid config value for HEIGHT: {config['HEIGHT']}")
+        raise ValueError(
+            f"Invalid config value for HEIGHT: {config['HEIGHT']}"
+            )
     if not (
         0 <= config["ENTRY"][0] < config["WIDTH"]
         and 0 <= config["ENTRY"][1] < config["HEIGHT"]
@@ -130,7 +141,8 @@ def validate_config(config: dict) -> None:
         pos_xy = (pos[1], pos[0])
         if pos_xy == config["ENTRY"] or pos_xy == config["EXIT"]:
             raise ValueError(
-                f"Invalid config: ENTRY and EXIT cannot be at position {pos_xy} reserved for '42'"
+                f"Invalid config: ENTRY and EXIT cannot be at position \
+{pos_xy} reserved for '42'"
             )
 
 

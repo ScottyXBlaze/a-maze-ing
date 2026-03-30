@@ -42,7 +42,9 @@ class MazeGenerator:
         self.maze = self.generate_grid()
         for pos in self.get_forty_two_positions():
             self.maze[pos[0]][pos[1]] = "42"
-        generator = HuntAndKill((self.width, self.height), self.maze, seed=seed)
+        generator = HuntAndKill(
+            (self.width, self.height), self.maze, seed=seed
+            )
         generator.run()
         for pos in self.get_forty_two_positions():
             self.maze[pos[0]][pos[1]] = "F"

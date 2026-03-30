@@ -9,7 +9,9 @@ class HuntAndKill:
         self.forty_two_positions = forty_two_positions
         self.rng = Random(seed)
         self.dir_bits = {"N": 0, "E": 1, "S": 2, "W": 3}
-        self.dir_offsets = {"N": (-1, 0), "E": (0, 1), "S": (1, 0), "W": (0, -1)}
+        self.dir_offsets = {
+            "N": (-1, 0), "E": (0, 1), "S": (1, 0), "W": (0, -1)
+            }
 
     def hunt(self):
         for i in range(self.height):

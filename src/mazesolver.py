@@ -7,7 +7,10 @@ class MazeSolver:
     DIRECTION_ORDER = ("N", "E", "S", "W")
 
     def __init__(
-        self, maze: list[list[str]], starting: tuple[int, int], ending: tuple[int, int]
+        self,
+        maze: list[list[str]],
+        starting: tuple[int, int],
+        ending: tuple[int, int]
     ):
         self.maze = maze
         self.starting = starting
@@ -16,12 +19,24 @@ class MazeSolver:
         self.width = len(maze[0]) if maze else 0
 
     def _in_bounds(self, row: int, col: int) -> bool:
+        """Verify if the coordinate is in the maze
+
+        Args:
+            row (int): row in the maze
+            col (int): colon in the maze
+
+        Returns:
+            bool: True if it's in the maze else false
+        """
         return 0 <= row < self.height and 0 <= col < self.width
 
     def _cell_value(self, row: int, col: int) -> int:
         return int(self.maze[row][col], 16)
 
-    def neighbors(self, position: tuple[int, int]) -> list[tuple[str, tuple[int, int]]]:
+    def neighbors(
+            self,
+            position: tuple[int, int]
+            ) -> list[tuple[str, tuple[int, int]]]:
         row, col = position
         cell = self._cell_value(row, col)
         result = []

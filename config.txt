@@ -1,7 +1,8 @@
-WIDTH = 9
-HEIGHT = 7
+WIDTH = 100
+HEIGHT = 50
 ENTRY = (0, 0)
-EXIT = (8, 6)
+EXIT = (7, 5)
 OUTPUT_FILE = maze_output.txt
-PERFECT = True
+PERFECT = 1
 SEED = 42
+cl
