@@ -5,4 +5,3 @@ EXIT = (7, 5)
 OUTPUT_FILE = maze_output.txt
 PERFECT = 1
 SEED = 42
-cl

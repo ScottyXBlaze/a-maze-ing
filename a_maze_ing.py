@@ -56,7 +56,7 @@ class Main:
         return (width, height)
 
     def draw(
-            self, nbr: int, pos: list, color: int = rgba(255, 255, 255)
+            self, nbr: str, pos: list, color: int = rgba(255, 255, 255)
     ) -> None:
         """Draw a cell on the window
 
@@ -65,10 +65,10 @@ class Main:
             pos (tuple[int, int]): the position of the cell
             color (int, optional): the color of the cell
         """
-        nbr = int(nbr, 16)
+        tmp = int(nbr, 16)
         i = 0
-        while (nbr >> i) != 0:
-            if ((nbr >> i) & 1) == 1:
+        while (tmp >> i) != 0:
+            if ((tmp >> i) & 1) == 1:
                 if i == 0:  # Nord
                     for x in range(pos[0], pos[0] + self.cell_size):
                         self.m.mlx_pixel_put(
