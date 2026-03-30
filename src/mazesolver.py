@@ -54,7 +54,7 @@ class MazeSolver:
 
         return result
 
-    def set_new_maze(self, maze: list[list[str]]):
+    def set_new_maze(self, maze: list[list[str]]) -> None:
         self.maze = maze
         self.height = len(maze)
         self.width = len(maze[0]) if maze else 0
@@ -105,7 +105,7 @@ class MazeSolver:
             return "NO PATH"
         return "".join(path)
 
-    def solve_in_file(self, path: str ="output.txt"):
+    def solve_in_file(self, path: str = "output.txt") -> None:
         path_directions = self.solve()
         if path_directions is None:
             string = "NO PATH"

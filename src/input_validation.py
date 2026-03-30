@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import TypedDict, TypeGuard
 
 REQUIRED_KEYS = {
     "WIDTH",
@@ -9,7 +10,34 @@ REQUIRED_KEYS = {
     "PERFECT",
     "SEED"
 }
-DEFAULT_CONFIG = {
+
+
+class MazeConfig(TypedDict):
+    """General config type hint
+
+    Args:
+        TypedDict (class): Base class for hinting with dict
+    """
+    WIDTH: int
+    HEIGHT: int
+    ENTRY: tuple[int, int]
+    EXIT: tuple[int, int]
+    OUTPUT_FILE: str
+    PERFECT: bool
+    SEED: int
+
+
+class PartialMazeConfig(TypedDict, total=False):
+    WIDTH: int
+    HEIGHT: int
+    ENTRY: tuple[int, int]
+    EXIT: tuple[int, int]
+    OUTPUT_FILE: str
+    PERFECT: bool
+    SEED: int
+
+
+DEFAULT_CONFIG: MazeConfig = {
     "WIDTH": 20,
     "HEIGHT": 20,
     "ENTRY": (0, 0),
@@ -62,12 +90,15 @@ def parse_point(value: str) -> tuple[int, int]:
     return int(x_str.strip()), int(y_str.strip())
 
 
-def parse_line(line: str, config: dict) -> None:
+def parse_line(
+        line: str,
+        config: PartialMazeConfig
+        ) -> None:
     """Take all the string to convert them into key/value with a dictionnary
 
     Args:
         line (str): the string we want to convert
-        config (dict): the dictionary we want to put the config
+        config (MazeConfig): the dictionary we want to put the config
 
     Raises:
         ValueError: if the format is invalid (no '=')
@@ -83,22 +114,30 @@ def parse_line(line: str, config: dict) -> None:
 
     key, raw_value = (part.strip() for part in stripped.split("=", 1))
 
-    if key in {"WIDTH", "HEIGHT", "SEED"}:
-        config[key] = int(raw_value)
-    elif key in {"ENTRY", "EXIT"}:
-        config[key] = parse_point(raw_value)
+    if key == "WIDTH":
+        config["WIDTH"] = int(raw_value)
+    elif key == "HEIGHT":
+        config["HEIGHT"] = int(raw_value)
+    elif key == "SEED":
+        config["SEED"] = int(raw_value)
+    elif key == "ENTRY":
+        config["ENTRY"] = parse_point(raw_value)
+    elif key == "EXIT":
+        config["EXIT"] = parse_point(raw_value)
     elif key == "OUTPUT_FILE":
-        config[key] = raw_value
+        config["OUTPUT_FILE"] = raw_value
     elif key == "PERFECT":
-        config[key] = parse_bool(raw_value)
+        config["PERFECT"] = parse_bool(raw_value)
     else:
         raise ValueError(f"Unrecognized config key: {key}")
 
 
-def get_forty_two_positions(width, height):
+def get_forty_two_positions(
+        width: int, height: int
+        ) -> tuple[tuple[int, int], ...]:
     center_y = width // 2
     center_x = height // 2
-    positions = []
+    positions: list[tuple[int, int]] = []
     if width <= 8 or height <= 6:
         return tuple(positions)
     for i in range(3, 0, -1):
@@ -117,7 +156,7 @@ def get_forty_two_positions(width, height):
     return tuple(positions)
 
 
-def validate_config(config: dict) -> None:
+def validate_config(config: MazeConfig) -> None:
     if not (0 < config["WIDTH"] <= 100):
         raise ValueError(f"Invalid config value for WIDTH: {config['WIDTH']}")
     if not (0 < config["HEIGHT"] <= 100):
@@ -146,17 +185,25 @@ def validate_config(config: dict) -> None:
             )
 
 
-def check_missing(config: dict) -> None:
+def is_complete_config(config: PartialMazeConfig) -> TypeGuard[MazeConfig]:
+    return all(key in config for key in REQUIRED_KEYS)
+
+
+def check_missing(config: PartialMazeConfig) -> MazeConfig:
     missing = REQUIRED_KEYS - set(config)
     if missing:
         missing_keys = ", ".join(sorted(missing))
         raise ValueError(f"Missing required config keys: {missing_keys}")
+    if not is_complete_config(config):
+        # Defensive guard for static typing.
+        raise ValueError("Invalid config structure")
     validate_config(config)
+    return config
 
 
-def load_config(path: str) -> dict[str, int | tuple[int, int] | str | bool]:
+def load_config(path: str) -> MazeConfig:
     config_path = Path(path)
-    config: dict = {}
+    config: PartialMazeConfig = {}
 
     with config_path.open("r") as file:
         for line in file:
@@ -168,8 +215,7 @@ def load_config(path: str) -> dict[str, int | tuple[int, int] | str | bool]:
                 print("Using default value...")
                 return DEFAULT_CONFIG
     try:
-        check_missing(config)
-        return config
+        return check_missing(config)
     except ValueError as e:
         print(f"Invalid config: {e}")
         print("Using default value...")

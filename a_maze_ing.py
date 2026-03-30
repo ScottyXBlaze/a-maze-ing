@@ -1,8 +1,11 @@
-import mlx
-from src.input_validation import load_config
-from src.mazesolver import MazeSolver
-from mazegen import MazeGenerator
 import sys
+from typing import Any
+
+import mlx  # type: ignore[import-untyped]
+
+from mazegen import MazeGenerator
+from src.input_validation import MazeConfig, load_config
+from src.mazesolver import MazeSolver
 
 
 def rgba(r: int, g: int, b: int, a: int = 255) -> int:
@@ -15,17 +18,19 @@ class Main:
     def __init__(self) -> None:
         """Every Initialisation starts here"""
 
-        self.config = self.get_input()
+        self.config: MazeConfig = self.get_input()
 
         self.cell_size = 20
 
-        self.m = mlx.Mlx()
+        self.m: Any = mlx.Mlx()
 
         self.maze_generator = MazeGenerator(
             (self.config["WIDTH"], self.config["HEIGHT"]),
             perfect=self.config["PERFECT"],
         )
-        self.maze = self.maze_generator.generate_maze(seed=self.config["SEED"])
+        self.maze: list[list[str]] = self.maze_generator.generate_maze(
+            seed=self.config["SEED"]
+        )
 
         self.maze_solver = MazeSolver(
             self.maze,
@@ -39,9 +44,9 @@ class Main:
             ),  # Convert (x,y) to (row,col)
         )
 
-        self.mlx_ptr = self.m.mlx_init()
+        self.mlx_ptr: Any = self.m.mlx_init()
         self.width, self.height = self.get_window_size()
-        self.win_mlx = self.m.mlx_new_window(
+        self.win_mlx: Any = self.m.mlx_new_window(
             self.mlx_ptr, self.width, self.height, "A-Maze-Ing!"
         )
 
@@ -56,7 +61,9 @@ class Main:
         return (width, height)
 
     def draw(
-            self, nbr_str: str, pos: list[int], color: int = rgba(255, 255, 255)
+        self,
+        nbr_str: str, pos: tuple[int, int],
+        color: int = rgba(255, 255, 255)
     ) -> None:
         """Draw a cell on the window
 
@@ -67,8 +74,8 @@ class Main:
         """
         nbr: int = int(nbr_str, 16)
         i = 0
-        while (tmp >> i) != 0:
-            if ((tmp >> i) & 1) == 1:
+        while (nbr >> i) != 0:
+            if ((nbr >> i) & 1) == 1:
                 if i == 0:  # Nord
                     for x in range(pos[0], pos[0] + self.cell_size):
                         self.m.mlx_pixel_put(
@@ -99,7 +106,7 @@ class Main:
                         )
             i += 1
 
-    def get_input(self) -> dict[str, int | tuple[int, int] | str | bool]:
+    def get_input(self) -> MazeConfig:
         """Get the input from the config file
 
         Returns:
@@ -112,7 +119,7 @@ class Main:
         else:
             return load_config(sys.argv[1])
 
-    def draw_cells(self, maze: list[str]) -> None:
+    def draw_cells(self, maze: list[list[str]]) -> None:
         """Draw every cell on the window
 
         Args:
@@ -121,15 +128,15 @@ class Main:
         pos: list[int] = [0, 0]
         for row in maze:
             for colons in row:
-                lag = [pos[0], pos[1]]
+                lag = (pos[0], pos[1])
                 self.draw(colons, lag)
                 pos[0] += self.cell_size
             pos[0] = 0
             pos[1] += self.cell_size
-        for pos in self.maze_generator.get_forty_two_positions():
+        for logo_pos in self.maze_generator.get_forty_two_positions():
             self.color_cell(
-                (pos[1] * self.cell_size, pos[0] * self.cell_size),
-                rgba(0, 255, 0)
+                (logo_pos[1] * self.cell_size, logo_pos[0] * self.cell_size),
+                rgba(0, 255, 0),
             )
         self.color_cell(
             (
@@ -152,33 +159,31 @@ class Main:
         Args:
             path (str): the path you want to follow
         """
-        pos: list[int] = [
-            self.config["ENTRY"][0] * self.cell_size,
-            self.config["ENTRY"][1] * self.cell_size,
-        ]
+        x = self.config["ENTRY"][0] * self.cell_size
+        y = self.config["ENTRY"][1] * self.cell_size
         path_color: int = rgba(255, 0, 0)
         line_thickness: int = 5
 
-        start_center: tuple[int, int] = self.cell_center(pos)
+        start_center: tuple[int, int] = self.cell_center((x, y))
         self.draw_thick_segment(
             start_center, start_center, path_color, line_thickness
-        )
+            )
 
         for direction in path:
-            old_pos: tuple[int, int] = (pos[0], pos[1])
+            old_pos: tuple[int, int] = (x, y)
             if direction == "N":
-                pos[1] -= self.cell_size
+                y -= self.cell_size
             elif direction == "E":
-                pos[0] += self.cell_size
+                x += self.cell_size
             elif direction == "S":
-                pos[1] += self.cell_size
+                y += self.cell_size
             elif direction == "W":
-                pos[0] -= self.cell_size
+                x -= self.cell_size
             else:
                 continue
             self.draw_thick_segment(
                 self.cell_center(old_pos),
-                self.cell_center(pos),
+                self.cell_center((x, y)),
                 path_color,
                 line_thickness,
             )
@@ -211,16 +216,20 @@ class Main:
             y_min, y_max = sorted((y1, y2))
             for x in range(x1 - half, x1 + half + 1):
                 for y in range(y_min, y_max + 1):
-                    self.m.mlx_pixel_put(self.mlx_ptr, self.win_mlx, x, y, color)
+                    self.m.mlx_pixel_put(
+                        self.mlx_ptr, self.win_mlx, x, y, color
+                        )
         elif y1 == y2:
             x_min, x_max = sorted((x1, x2))
             for x in range(x_min, x_max + 1):
                 for y in range(y1 - half, y1 + half + 1):
-                    self.m.mlx_pixel_put(self.mlx_ptr, self.win_mlx, x, y, color)
+                    self.m.mlx_pixel_put(
+                        self.mlx_ptr, self.win_mlx, x, y, color
+                        )
 
         # sleep(0.05)
 
-    def color_cell(self, pos: tuple, color: int) -> None:
+    def color_cell(self, pos: tuple[int, int], color: int) -> None:
         for x in range(
             pos[0] + 2,
             pos[0] + self.cell_size - 2,
@@ -238,7 +247,9 @@ class Main:
             for cell in row:
                 maze += cell
             maze += "\n"
-        entry = str(self.config["ENTRY"][0]) + "," + str(self.config["ENTRY"][1])
+        entry = (
+            str(self.config["ENTRY"][0]) + "," + str(self.config["ENTRY"][1])
+            )
         exit = str(self.config["EXIT"][0]) + "," + str(self.config["EXIT"][1])
         with open(file_path or "maze.txt", "w") as f:
             f.write(maze)
@@ -249,10 +260,10 @@ class Main:
             f.write("\n")
             f.write(path if path is not None else "No solution")
 
-    def exit_window(self, _) -> None:
+    def exit_window(self, _: object) -> None:
         self.m.mlx_loop_exit(self.mlx_ptr)
 
-    def new_maze(self, _) -> None:
+    def new_maze(self, _: object) -> None:
         self.maze = self.maze_generator.generate_maze()
         self.maze_solver.set_new_maze(self.maze)
         self.m.mlx_clear_window(self.mlx_ptr, self.win_mlx)
@@ -265,7 +276,7 @@ class Main:
     def give_output_file(self) -> None:
         self.get_maze_output(self.config["OUTPUT_FILE"])
 
-    def key_pressed(self, keynum: int, _) -> None:
+    def key_pressed(self, keynum: int, _: object) -> None:
         if keynum == 103:
             self.new_maze(_)
         elif keynum == 115:
