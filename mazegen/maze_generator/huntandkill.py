@@ -1,0 +1,96 @@
+from random import Random
+
+
+class HuntAndKill:
+    def __init__(self, size, grid, forty_two_positions=(), seed=None):
+        self.width = size[0]
+        self.height = size[1]
+        self.maze = grid
+        self.forty_two_positions = forty_two_positions
+        self.rng = Random(seed)
+        self.dir_bits = {"N": 0, "E": 1, "S": 2, "W": 3}
+        self.dir_offsets = {"N": (-1, 0), "E": (0, 1), "S": (1, 0), "W": (0, -1)}
+
+    def hunt(self):
+        for i in range(self.height):
+            for j in range(self.width):
+                if self.maze[i][j] == "F":
+                    visited_neighbors = self.check_directions_visited((i, j))
+                    if visited_neighbors:
+                        return (i, j)
+        return None
+
+    def delete_wall_between(self, pos1, pos2):
+        if pos1[0] == pos2[0]:  # same row
+            direction = "E" if pos1[1] < pos2[1] else "W"
+        else:  # same column
+            direction = "S" if pos1[0] < pos2[0] else "N"
+
+        opposite_path = {"N": "S", "S": "N", "E": "W", "W": "E"}
+        opposite = opposite_path[direction]
+        self.delete_wall(pos1, direction)
+        self.delete_wall(pos2, opposite)
+
+    def delete_wall(self, pos, direction):
+        bits = int(self.maze[pos[0]][pos[1]], 16)
+        bit_index = self.dir_bits[direction]
+        bits &= ~(1 << bit_index)  # Clear the bit
+        self.maze[pos[0]][pos[1]] = hex(bits)[2:].upper()
+
+    def __is_valid_pos(self, row, col):
+        return 0 <= row < self.height and 0 <= col < self.width
+
+    def check_directions_visited(self, pos):
+        directions = []
+        for direction, (dx, dy) in self.dir_offsets.items():
+            new_row, new_col = pos[0] + dx, pos[1] + dy
+            if self.__is_valid_pos(new_row, new_col):
+                if (
+                    self.maze[new_row][new_col] != "F"
+                    and self.maze[new_row][new_col] != "42"
+                ):
+                    directions.append(direction)
+        return directions
+
+    def check_directions_unvisited(self, pos):
+        directions = []
+        for direction, (dx, dy) in self.dir_offsets.items():
+            new_row, new_col = pos[0] + dx, pos[1] + dy
+            if self.__is_valid_pos(new_row, new_col):
+                if self.maze[new_row][new_col] == "F":
+                    directions.append(direction)
+        return directions
+
+    def generate_path(self, pos):
+        current_pos = pos
+        while True:
+            unvisited_neighbors = self.check_directions_unvisited(current_pos)
+            if not unvisited_neighbors:
+                break
+            direction = self.rng.choice(unvisited_neighbors)
+            dx, dy = self.dir_offsets[direction]
+            new_pos = (current_pos[0] + dx, current_pos[1] + dy)
+            self.delete_wall_between(current_pos, new_pos)
+            current_pos = new_pos
+
+    def link_with_visited(self, pos):
+        visited_neighbors = self.check_directions_visited(pos)
+        if visited_neighbors:
+            direction = self.rng.choice(visited_neighbors)
+            dx, dy = self.dir_offsets[direction]
+            new_pos = (pos[0] + dx, pos[1] + dy)
+            self.delete_wall_between(pos, new_pos)
+
+    def run(self):
+        start_pos = (0, 0)
+        for pos in self.forty_two_positions:
+            self.maze[pos[0]][pos[1]] = "42"
+        self.generate_path(start_pos)
+        while True:
+            next_pos = self.hunt()
+            if not next_pos:
+                break
+            self.link_with_visited(next_pos)
+            self.generate_path(next_pos)
+        for pos in self.forty_two_positions:
+            self.maze[pos[0]][pos[1]] = "F"
