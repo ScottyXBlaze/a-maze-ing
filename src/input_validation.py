@@ -154,7 +154,7 @@ def check_missing(config: dict) -> None:
     validate_config(config)
 
 
-def load_config(path: str) -> dict:
+def load_config(path: str) -> dict[str, int | tuple[int, int] | str | bool]:
     config_path = Path(path)
     config: dict = {}
 

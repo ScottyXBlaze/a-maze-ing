@@ -105,7 +105,7 @@ class MazeSolver:
             return "NO PATH"
         return "".join(path)
 
-    def solve_in_file(self, path="output.txt"):
+    def solve_in_file(self, path: str ="output.txt"):
         path_directions = self.solve()
         if path_directions is None:
             string = "NO PATH"

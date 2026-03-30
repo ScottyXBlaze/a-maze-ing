@@ -4,4 +4,8 @@ ENTRY = (0, 0)
 EXIT = (7, 5)
 OUTPUT_FILE = maze_output.txt
 PERFECT = 1
+<<<<<<< Updated upstream
 SEED = 42
+=======
+SEED = 42
+>>>>>>> Stashed changes
