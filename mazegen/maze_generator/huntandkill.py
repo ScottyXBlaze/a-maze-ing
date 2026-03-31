@@ -7,7 +7,8 @@ class HuntAndKill:
             size: tuple[int, int],
             grid: list[list[str]],
             forty_two_positions: set[tuple[int, int]],
-            seed: int | None = None
+            seed: int | None = None,
+            perfect: bool = True
             ):
         """Initialize all the config for the config
 
@@ -18,16 +19,21 @@ class HuntAndKill:
               all the positions for the 42 logo
             seed (int | None, optional): the seed to make the maze.
               Defaults to None.
+            perfect (bool): if the maze has a loops or not
         """
         self.width = size[0]
         self.height = size[1]
         self.maze = grid
         self.forty_two_positions = forty_two_positions
+
         self.rng = Random(seed)
         self.dir_bits = {"N": 0, "E": 1, "S": 2, "W": 3}
-        self.dir_offsets = {
+        self.dir_offsets: dict[str, tuple[int, int]] = {
             "N": (-1, 0), "E": (0, 1), "S": (1, 0), "W": (0, -1)
             }
+
+        self.perfect = perfect
+        self.perfect_percent = 0.2
 
     def hunt(self) -> tuple[int, int] | None:
         """Checks an unvisited cell that is near a visited one
@@ -79,6 +85,48 @@ class HuntAndKill:
                     directions.append(direction)
         return directions
 
+    def check_walls(self, pos: tuple[int, int]) -> list[str]:
+        available_wall = []
+        try:
+            number = int(self.maze[pos[0]][pos[1]], 16)
+            for i in range(4):
+                if (((number >> i) & 1) == 1):
+                    if i == 0:
+                        available_wall.append("N")
+                    elif i == 1:
+                        available_wall.append("E")
+                    elif i == 2:
+                        available_wall.append("S")
+                    elif i == 3:
+                        available_wall.append("W")
+        except ValueError as e:
+            print(e)
+        return available_wall
+
+    def delete_random_walls(self):
+        # Take a random position
+        available_wall = []
+        pos: tuple[int, int] = (0, 0)
+
+        while len(available_wall) < 2:
+            pos = (self.rng.randint(0, self.width - 1), self.rng.randint(0, self.height - 1))
+            available_wall = self.check_walls(pos)
+
+        for wall in available_wall:
+            opposite_cell_pos = (pos[0] + self.dir_offsets.get(wall)[0], pos[1]+self.dir_offsets.get(wall)[1])
+
+            # condition in the maze
+            if not self.__is_valid_pos(opposite_cell_pos[0], opposite_cell_pos[1]):
+                continue
+
+            opposite_wall = self.check_walls(opposite_cell_pos)
+
+            if len(opposite_wall) < 2:
+                continue
+
+            self.delete_wall_between(pos, opposite_cell_pos)
+            return 
+
     def check_directions_unvisited(self, pos: tuple[int, int]) -> list[str]:
         directions = []
         for direction, (dx, dy) in self.dir_offsets.items():
@@ -119,5 +167,8 @@ class HuntAndKill:
                 break
             self.link_with_visited(next_pos)
             self.generate_path(next_pos)
+        if not self.perfect:
+            for _ in range((self.width*self.height) // 20):
+                self.delete_random_walls()
         for pos in self.forty_two_positions:
             self.maze[pos[0]][pos[1]] = "F"

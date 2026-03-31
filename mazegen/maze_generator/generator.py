@@ -14,6 +14,8 @@ class MazeGenerator:
 
         self.maze = self.generate_grid()
 
+        self.perfect = perfect
+
     def generate_grid(self) -> list[list[str]]:
         """Generate a grid full of walls
 
@@ -71,7 +73,7 @@ class MazeGenerator:
         for pos in positions:
             self.maze[pos[0]][pos[1]] = "42"
         generator = HuntAndKill(
-            (self.width, self.height), self.maze, positions, seed=seed
+            (self.width, self.height), self.maze, positions, seed=seed, perfect=self.perfect
             )
         generator.run()
         for pos in self.get_forty_two_positions():

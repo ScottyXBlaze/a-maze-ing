@@ -1,20 +1,20 @@
 # Witdh of the maze
-WIDTH = 1
+WIDTH = 20
 
 # Height of the maze
-HEIGHT = 2
+HEIGHT = 20
 
 # Entry point of the maze
 ENTRY = 0,0
 
 # Exit point of the maze
-EXIT = 0,1
+EXIT = 19,19
 
 # The output of the file
 OUTPUT_FILE = maze_output.txt
 
 # True or False for perfect maze
-PERFECT = True
+PERFECT = 0
 
 # Seed of the first maze
 SEED = 42

@@ -19,6 +19,8 @@ class Main:
     def __init__(self) -> None:
         """Every Initialisation starts here"""
 
+        self.show_help()
+
         self.config: MazeConfig = self.get_input()
 
         self.cell_size = 19
@@ -72,8 +74,19 @@ class Main:
         height = self.config["HEIGHT"] * self.cell_size + 2
         return (width, height)
 
+    def show_help(self) -> None:
+        print("=== Welcome to the world of maze ===")
+        print("Instruction:")
+        print("S - Show/Hide path")
+        print("G - Generate new maze")
+        print("O - Write the output in a file")
+        print("C - Change the color of the maze")
+
     def draw(
-        self, nbr_str: str, pos: tuple[int, int], color: int = rgba(255, 255, 255)
+        self,
+        nbr_str: str,
+        pos: tuple[int, int],
+        color: int = rgba(255, 255, 255)
     ) -> None:
         """Draw a cell on the window
 
@@ -266,6 +279,9 @@ class Main:
         self.maze_solver.set_new_maze(self.maze)
         self.m.mlx_clear_window(self.mlx_ptr, self.win_mlx)
         self.draw_cells(self.maze, self.color_choice[0])
+        if self.showed_path:
+            path = self.maze_solver.solve_as_string()
+            self.draw_path(path, self.color_choice[2])
 
     def hide_path(self) -> None:
         self.m.mlx_clear_window(self.mlx_ptr, self.win_mlx)
@@ -275,7 +291,17 @@ class Main:
         self.get_maze_output(self.config["OUTPUT_FILE"])
 
     def change_color(self):
+        if not self.color_choices:
+            self.color_choices = [
+                (rgba(236, 102, 102), rgba(137, 169, 238), rgba(255, 255, 255)),
+                (rgba(255, 111, 105), rgba(222, 248, 255), rgba(127, 229, 186)),
+                (rgba(44, 43, 72), rgba(25, 41, 156), rgba(32, 43, 122)),
+                (rgba(107, 170, 117), rgba(203, 255, 77), rgba(179, 57, 81)),
+                (rgba(222, 165, 197), rgba(241, 136, 140), rgba(249, 209, 220)),
+            ]
+
         self.color_choice = random.choice(self.color_choices)
+        self.color_choices.remove(self.color_choice)
 
         self.m.mlx_clear_window(self.mlx_ptr, self.win_mlx)
         self.draw_cells(self.maze, self.color_choice[0])
