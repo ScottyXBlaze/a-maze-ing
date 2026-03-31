@@ -215,6 +215,6 @@ def load_config(path: str) -> MazeConfig:
     try:
         return check_missing(config)
     except ValueError as e:
-        print(f"Invalid config: {e}")
+        print(f"ERROR: {e}")
         print("Using default value...")
         return DEFAULT_CONFIG
