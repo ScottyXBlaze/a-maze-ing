@@ -25,6 +25,9 @@ run: ${VENV}
 
 install: ${VENV}
 
+debug: ${VENV}
+	@${PY} -m pdb a_maze_ing.py config.txt
+
 clean:
 	@${RM} .mypy_cache
 	@${RM} */__pycache__
