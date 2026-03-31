@@ -22,6 +22,8 @@ class Main:
 
         self.cell_size = 20
 
+        self.showed_path = 0
+
         self.m: Any = mlx.Mlx()
 
         self.maze_generator = MazeGenerator(
@@ -280,10 +282,13 @@ class Main:
         if keynum == 103:
             self.new_maze(_)
         elif keynum == 115:
-            path = self.maze_solver.solve_as_string()
-            self.draw_path(path)
-        elif keynum == 104:
-            self.hide_path()
+            if not self.showed_path:
+                path = self.maze_solver.solve_as_string()
+                self.draw_path(path)
+                self.showed_path = 1
+            else:
+                self.hide_path()
+                self.showed_path = 0
         elif keynum == 113:
             self.exit_window(_)
         elif keynum == 111:

@@ -31,13 +31,13 @@ clean:
 	@echo "${C_GREEN}Our project environment is clean${C_RESET}"
 
 lint: ${VENV}
-	@flake8 . --exclude=${VENV}
-	@mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
+	@${PY} -m flake8 . --exclude=${VENV}
+	@${PY} -m mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 	@echo "${C_BLUE}Everything is safe${C_RESET}"
 
 lint-strict: ${VENV}
-	@flake8 . --exclude=${VENV}
-	@mypy . --strict
+	@${PY} -m flake8 . --exclude=${VENV}
+	@${PY} -m mypy . --strict
 	@echo "${C_BLUE}Everything is safe${C_RESET}"
 
 .PHONY: install run clean lint lint-strict
