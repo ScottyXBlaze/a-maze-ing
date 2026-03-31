@@ -157,7 +157,7 @@ def get_forty_two_positions(
 def validate_config(config: MazeConfig) -> None:
     if not (0 < config["WIDTH"] <= 100):
         raise ValueError(f"Invalid config value for WIDTH: {config['WIDTH']}")
-    if not (0 < config["HEIGHT"] <= 100):
+    if not (0 < config["HEIGHT"] <= 50):
         raise ValueError(
             f"Invalid config value for HEIGHT: {config['HEIGHT']}"
             )

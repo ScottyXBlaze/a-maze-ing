@@ -19,10 +19,11 @@ ${VENV}:
 		echo "${C_MAGENTA}Project dependencies installed${C_RESET}"; \
 	fi
 
-install: ${VENV}
 
 run: ${VENV}
 	@${PY} a_maze_ing.py config.txt
+
+install: ${VENV}
 
 clean:
 	@${RM} .mypy_cache

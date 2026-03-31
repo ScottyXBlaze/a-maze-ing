@@ -1,5 +1,5 @@
 # Witdh of the maze
-WIDTH = 11
+WIDTH = 100
 
 # Height of the maze
 HEIGHT = 50

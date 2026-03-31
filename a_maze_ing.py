@@ -20,7 +20,7 @@ class Main:
 
         self.config: MazeConfig = self.get_input()
 
-        self.cell_size = 20
+        self.cell_size = 19
 
         self.showed_path = 0
 
