@@ -19,8 +19,6 @@ class Main:
     def __init__(self) -> None:
         """Every Initialisation starts here"""
 
-        self.show_help()
-
         self.config: MazeConfig = self.get_input()
 
         self.cell_size = 19
@@ -99,12 +97,12 @@ class Main:
         i = 0
         while (nbr >> i) != 0:
             if ((nbr >> i) & 1) == 1:
-                if i == 0:  # Nord
+                if i == 0:  # North
                     for x in range(pos[0], pos[0] + self.cell_size):
                         self.m.mlx_pixel_put(
                             self.mlx_ptr, self.win_mlx, x, pos[1], color
                         )
-                if i == 1:  # Est
+                if i == 1:  # East
                     for y in range(pos[1], pos[1] + self.cell_size):
                         self.m.mlx_pixel_put(
                             self.mlx_ptr,
@@ -113,7 +111,7 @@ class Main:
                             y,
                             color,
                         )
-                if i == 2:  # Sud
+                if i == 2:  # South
                     for x in range(pos[0], pos[0] + self.cell_size):
                         self.m.mlx_pixel_put(
                             self.mlx_ptr,
@@ -122,7 +120,7 @@ class Main:
                             pos[1] + self.cell_size,
                             color,
                         )
-                if i == 3:  # Ouest
+                if i == 3:  # West
                     for y in range(pos[1], pos[1] + self.cell_size):
                         self.m.mlx_pixel_put(
                             self.mlx_ptr, self.win_mlx, pos[0], y, color
@@ -140,6 +138,7 @@ class Main:
             print("Usage: python a_maze_ing.py <config_file>")
             sys.exit(1)
         else:
+            self.show_help()
             return load_config(sys.argv[1])
 
     def draw_cells(self, maze: list[list[str]], color: int) -> None:
@@ -151,8 +150,7 @@ class Main:
         pos: list[int] = [0, 0]
         for row in maze:
             for colons in row:
-                lag = (pos[0], pos[1])
-                self.draw(colons, lag, color)
+                self.draw(colons, pos, color)
                 pos[0] += self.cell_size
             pos[0] = 0
             pos[1] += self.cell_size
@@ -240,7 +238,6 @@ class Main:
                 for y in range(y1 - half, y1 + half + 1):
                     self.m.mlx_pixel_put(self.mlx_ptr, self.win_mlx, x, y, color)
 
-        # sleep(0.05)
 
     def color_cell(self, pos: tuple[int, int], color: int) -> None:
         for x in range(
@@ -311,9 +308,9 @@ class Main:
             self.draw_path(path, self.color_choice[2])
 
     def key_pressed(self, keynum: int, _: object) -> None:
-        if keynum == 103:
+        if keynum == 103: # G
             self.new_maze(_)
-        elif keynum == 115:
+        elif keynum == 115: # S
             if not self.showed_path:
                 path = self.maze_solver.solve_as_string()
                 self.draw_path(path, self.color_choice[2])
@@ -321,11 +318,11 @@ class Main:
             else:
                 self.hide_path()
                 self.showed_path = 0
-        elif keynum == 113:
+        elif keynum == 113: # Q
             self.exit_window(_)
-        elif keynum == 111:
+        elif keynum == 111: # O
             self.give_output_file()
-        elif keynum == 99:
+        elif keynum == 99: # C
             self.change_color()
 
     def run(self) -> None:

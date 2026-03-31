@@ -168,7 +168,7 @@ class HuntAndKill:
             self.link_with_visited(next_pos)
             self.generate_path(next_pos)
         if not self.perfect:
-            for _ in range((self.width*self.height) // 20):
+            for _ in range((self.width*self.height) // 5):
                 self.delete_random_walls()
         for pos in self.forty_two_positions:
             self.maze[pos[0]][pos[1]] = "F"

@@ -18,7 +18,7 @@ class MazeSolver:
         self.height = len(maze)
         self.width = len(maze[0]) if maze else 0
 
-    def _in_bounds(self, row: int, col: int) -> bool:
+    def _is_valid_pos(self, row: int, col: int) -> bool:
         """Verify if the coordinate is in the maze
 
         Args:
@@ -49,7 +49,7 @@ class MazeSolver:
 
             dr, dc = self.DIR_TO_OFFSET[direction]
             new_row, new_col = row + dr, col + dc
-            if self._in_bounds(new_row, new_col):
+            if self._is_valid_pos(new_row, new_col):
                 result.append((direction, (new_row, new_col)))
 
         return result
@@ -62,8 +62,8 @@ class MazeSolver:
     def solve(self) -> list[str] | None:
         if (
             not self.maze
-            or not self._in_bounds(*self.starting)
-            or not self._in_bounds(*self.ending)
+            or not self._is_valid_pos(*self.starting)
+            or not self._is_valid_pos(*self.ending)
         ):
             return None
 
