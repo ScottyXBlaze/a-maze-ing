@@ -1,6 +1,7 @@
 import random
 import sys
 from typing import Any
+from time import sleep
 
 import mlx
 
@@ -79,6 +80,7 @@ class Main:
         print("G - Generate new maze")
         print("O - Write the output in a file")
         print("C - Change the color of the maze")
+        print("A - Toggle animation")
 
     def draw(
         self,
@@ -186,7 +188,9 @@ class Main:
         line_thickness: int = 2
 
         start_center: tuple[int, int] = self.cell_center((x, y))
-        self.draw_thick_segment(start_center, start_center, path_color, line_thickness)
+        self.draw_thick_segment(
+            start_center, start_center, path_color, line_thickness
+        )
 
         for direction in path:
             old_pos: tuple[int, int] = (x, y)
@@ -207,6 +211,17 @@ class Main:
                 line_thickness,
             )
 
+    def show_path(self, path: str, color: int) -> None:
+        if self.config["ANIMATION"]:
+            tmp_path: str = ""
+            for dir in path:
+                tmp_path += dir
+                self.draw_path(tmp_path, color)
+                self.m.mlx_do_sync(self.mlx_ptr)
+                sleep(0.05)
+        else:
+            self.draw_path(path, color)
+
     def cell_center(self, pos: tuple[int, int]) -> tuple[int, int]:
         """Calculate the center of the maze
 
@@ -221,8 +236,21 @@ class Main:
             pos[1] + (self.cell_size // 2),
         )
 
+    def get_colors(self) -> list[tuple[int, int, int]]:
+        return [
+            (rgba(236, 102, 102), rgba(137, 169, 238), rgba(255, 255, 255)),
+            (rgba(255, 111, 105), rgba(222, 248, 255), rgba(127, 229, 186)),
+            (rgba(44, 43, 72), rgba(25, 41, 156), rgba(32, 43, 122)),
+            (rgba(107, 170, 117), rgba(203, 255, 77), rgba(179, 57, 81)),
+            (rgba(222, 165, 197), rgba(241, 136, 140), rgba(249, 209, 220)),
+        ]
+
     def draw_thick_segment(
-        self, start: tuple[int, int], end: tuple[int, int], color: int, thickness: int
+        self,
+        start: tuple[int, int],
+        end: tuple[int, int],
+        color: int,
+        thickness: int
     ) -> None:
         x1, y1 = start
         x2, y2 = end
@@ -231,12 +259,16 @@ class Main:
             y_min, y_max = sorted((y1, y2))
             for x in range(x1 - half, x1 + half + 1):
                 for y in range(y_min, y_max + 1):
-                    self.m.mlx_pixel_put(self.mlx_ptr, self.win_mlx, x, y, color)
+                    self.m.mlx_pixel_put(
+                        self.mlx_ptr, self.win_mlx, x, y, color
+                    )
         elif y1 == y2:
             x_min, x_max = sorted((x1, x2))
             for x in range(x_min, x_max + 1):
                 for y in range(y1 - half, y1 + half + 1):
-                    self.m.mlx_pixel_put(self.mlx_ptr, self.win_mlx, x, y, color)
+                    self.m.mlx_pixel_put(
+                        self.mlx_ptr, self.win_mlx, x, y, color
+                    )
 
 
     def color_cell(self, pos: tuple[int, int], color: int) -> None:
@@ -257,7 +289,9 @@ class Main:
             for cell in row:
                 maze += cell
             maze += "\n"
-        entry = str(self.config["ENTRY"][0]) + "," + str(self.config["ENTRY"][1])
+        entry = (
+            str(self.config["ENTRY"][0]) + "," + str(self.config["ENTRY"][1])
+        )
         exit = str(self.config["EXIT"][0]) + "," + str(self.config["EXIT"][1])
         with open(file_path or "maze.txt", "w") as f:
             f.write(maze)
@@ -278,7 +312,7 @@ class Main:
         self.draw_cells(self.maze, self.color_choice[0])
         if self.showed_path:
             path = self.maze_solver.solve_as_string()
-            self.draw_path(path, self.color_choice[2])
+            self.show_path(path, self.color_choice[2])
 
     def hide_path(self) -> None:
         self.m.mlx_clear_window(self.mlx_ptr, self.win_mlx)
@@ -287,15 +321,9 @@ class Main:
     def give_output_file(self) -> None:
         self.get_maze_output(self.config["OUTPUT_FILE"])
 
-    def change_color(self):
+    def change_color(self) -> None:
         if not self.color_choices:
-            self.color_choices = [
-                (rgba(236, 102, 102), rgba(137, 169, 238), rgba(255, 255, 255)),
-                (rgba(255, 111, 105), rgba(222, 248, 255), rgba(127, 229, 186)),
-                (rgba(44, 43, 72), rgba(25, 41, 156), rgba(32, 43, 122)),
-                (rgba(107, 170, 117), rgba(203, 255, 77), rgba(179, 57, 81)),
-                (rgba(222, 165, 197), rgba(241, 136, 140), rgba(249, 209, 220)),
-            ]
+            self.color_choices = self.get_colors()
 
         self.color_choice = random.choice(self.color_choices)
         self.color_choices.remove(self.color_choice)
@@ -305,7 +333,15 @@ class Main:
 
         if self.showed_path:
             path = self.maze_solver.solve_as_string()
-            self.draw_path(path, self.color_choice[2])
+            self.show_path(path, self.color_choice[2])
+
+    def toggle_animation(self) -> None:
+        if self.config["ANIMATION"]:
+            self.config["ANIMATION"] = False
+            print("Animation Turned off!")
+        else:
+            self.config["ANIMATION"] = True
+            print("Animation Turned on!")
 
     def key_pressed(self, keynum: int, _: object) -> None:
         if keynum == 103: # G
@@ -313,7 +349,7 @@ class Main:
         elif keynum == 115: # S
             if not self.showed_path:
                 path = self.maze_solver.solve_as_string()
-                self.draw_path(path, self.color_choice[2])
+                self.show_path(path, self.color_choice[2])
                 self.showed_path = 1
             else:
                 self.hide_path()
@@ -324,6 +360,8 @@ class Main:
             self.give_output_file()
         elif keynum == 99: # C
             self.change_color()
+        elif keynum == 97:
+            self.toggle_animation()
 
     def run(self) -> None:
         self.draw_cells(self.maze, self.color_choice[0])
@@ -333,5 +371,8 @@ class Main:
 
 
 if __name__ == "__main__":
-    main = Main()
-    main.run()
+    try:
+        main = Main()
+        main.run()
+    except KeyboardInterrupt:
+        print("===== Bye!!!! =====")

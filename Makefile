@@ -44,4 +44,6 @@ lint-strict: ${VENV}
 	@${PY} -m mypy . --strict
 	@echo "${C_BLUE}Everything is safe${C_RESET}"
 
+re: delete install
+
 .PHONY: install run clean lint lint-strict

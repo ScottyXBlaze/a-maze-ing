@@ -103,20 +103,28 @@ class HuntAndKill:
             print(e)
         return available_wall
 
-    def delete_random_walls(self):
+    def delete_random_walls(self) -> None:
         # Take a random position
-        available_wall = []
+        available_wall: list[str] = []
         pos: tuple[int, int] = (0, 0)
 
         while len(available_wall) < 2:
-            pos = (self.rng.randint(0, self.width - 1), self.rng.randint(0, self.height - 1))
+            pos = (
+                self.rng.randint(0, self.height - 1),
+                self.rng.randint(0, self.width - 1)
+            )
             available_wall = self.check_walls(pos)
 
         for wall in available_wall:
-            opposite_cell_pos = (pos[0] + self.dir_offsets.get(wall)[0], pos[1]+self.dir_offsets.get(wall)[1])
+            opposite_cell_pos = (
+                pos[0] + self.dir_offsets.get(wall, (0, 0))[0],
+                pos[1] + self.dir_offsets.get(wall, (0, 0))[1]
+            )
 
             # condition in the maze
-            if not self.__is_valid_pos(opposite_cell_pos[0], opposite_cell_pos[1]):
+            if not self.__is_valid_pos(
+                opposite_cell_pos[0], opposite_cell_pos[1]
+            ):
                 continue
 
             opposite_wall = self.check_walls(opposite_cell_pos)
@@ -125,7 +133,7 @@ class HuntAndKill:
                 continue
 
             self.delete_wall_between(pos, opposite_cell_pos)
-            return 
+            return
 
     def check_directions_unvisited(self, pos: tuple[int, int]) -> list[str]:
         directions = []
