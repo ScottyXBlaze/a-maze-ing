@@ -25,6 +25,9 @@ run: ${VENV}
 
 install: ${VENV}
 
+delete:
+	@rm -rf ${VENV}
+
 clean:
 	@${RM} .mypy_cache
 	@${RM} */__pycache__
@@ -40,5 +43,7 @@ lint-strict: ${VENV}
 	@${PY} -m flake8 . --exclude=${VENV}
 	@${PY} -m mypy . --strict
 	@echo "${C_BLUE}Everything is safe${C_RESET}"
+
+re: delete install
 
 .PHONY: install run clean lint lint-strict

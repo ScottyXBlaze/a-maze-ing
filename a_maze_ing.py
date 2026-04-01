@@ -1,6 +1,7 @@
 import random
 import sys
 from typing import Any
+from time import sleep
 
 import mlx
 
@@ -11,6 +12,18 @@ from src.mazesolver import MazeSolver
 
 def rgba(r: int, g: int, b: int, a: int = 255) -> int:
     return (a << 24) | (r << 16) | (g << 8) | b
+
+
+class ImgData:
+    """Structure for image data"""
+
+    def __init__(self, size: int = 0) -> None:
+        self.img = None
+        self.size = size
+        self.data = None
+        self.sl = 0  # size line
+        self.bpp = 0  # bits per pixel
+        self.iformat = 0
 
 
 class Main:
@@ -24,6 +37,9 @@ class Main:
         self.config: MazeConfig = self.get_input()
 
         self.cell_size = 19
+
+        self.horizontal_line = ImgData(self.cell_size)
+        self.vertical_line = ImgData(self.cell_size)
 
         self.color_choices = [
             (rgba(236, 102, 102), rgba(137, 169, 238), rgba(255, 255, 255)),
@@ -64,6 +80,24 @@ class Main:
             self.mlx_ptr, self.width, self.height, "A-Maze-Ing!"
         )
 
+        image = self.m.mlx_xpm_file_to_image(self.mlx_ptr, "image.xpm")
+        if not image:
+            print("Error: Failed to load image.xpm")
+            sys.exit(1)
+
+        (
+            self.horizontal_line.img,
+            self.horizontal_line.size,
+            self.horizontal_line.size,
+        ) = image
+        print(image)
+        (
+            self.horizontal_line.data,
+            self.horizontal_line.bpp,
+            self.horizontal_line.sl,
+            self.horizontal_line.iformat,
+        ) = self.m.mlx_get_data_addr(self.horizontal_line.img)
+
     def get_window_size(self) -> tuple[int, int]:
         """Return the best size of the window
 
@@ -83,10 +117,7 @@ class Main:
         print("C - Change the color of the maze")
 
     def draw(
-        self,
-        nbr_str: str,
-        pos: tuple[int, int],
-        color: int = rgba(255, 255, 255)
+        self, nbr_str: str, pos: tuple[int, int], color: int = rgba(255, 255, 255)
     ) -> None:
         """Draw a cell on the window
 
@@ -209,6 +240,17 @@ class Main:
                 line_thickness,
             )
 
+    def show_path(self, path: str, color: int) -> None:
+        if self.config["ANIMATION"]:
+            tmp_path: str = ""
+            for dir in path:
+                tmp_path += dir
+                self.draw_path(tmp_path, color)
+                self.m.mlx_do_sync(self.mlx_ptr)
+                sleep(0.05)
+        else:
+            self.draw_path(path, color)
+
     def cell_center(self, pos: tuple[int, int]) -> tuple[int, int]:
         """Calculate the center of the maze
 
@@ -281,7 +323,7 @@ class Main:
         self.draw_cells(self.maze, self.color_choice[0])
         if self.showed_path:
             path = self.maze_solver.solve_as_string()
-            self.draw_path(path, self.color_choice[2])
+            self.show_path(path, self.color_choice[2])
 
     def hide_path(self) -> None:
         self.m.mlx_clear_window(self.mlx_ptr, self.win_mlx)
@@ -308,7 +350,7 @@ class Main:
 
         if self.showed_path:
             path = self.maze_solver.solve_as_string()
-            self.draw_path(path, self.color_choice[2])
+            self.show_path(path, self.color_choice[2])
 
     def key_pressed(self, keynum: int, _: object) -> None:
         if keynum == 103:
@@ -316,7 +358,7 @@ class Main:
         elif keynum == 115:
             if not self.showed_path:
                 path = self.maze_solver.solve_as_string()
-                self.draw_path(path, self.color_choice[2])
+                self.show_path(path, self.color_choice[2])
                 self.showed_path = 1
             else:
                 self.hide_path()
@@ -336,5 +378,8 @@ class Main:
 
 
 if __name__ == "__main__":
-    main = Main()
-    main.run()
+    try:
+        main = Main()
+        main.run()
+    except KeyboardInterrupt:
+        print("===== Bye!!!! =====")

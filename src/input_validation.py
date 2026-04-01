@@ -8,7 +8,8 @@ REQUIRED_KEYS = {
     "EXIT",
     "OUTPUT_FILE",
     "PERFECT",
-    "SEED"
+    "SEED",
+    "ANIMATION"
 }
 
 
@@ -25,6 +26,7 @@ class MazeConfig(TypedDict):
     OUTPUT_FILE: str
     PERFECT: bool
     SEED: int
+    ANIMATION: bool
 
 
 class PartialMazeConfig(TypedDict, total=False):
@@ -35,6 +37,7 @@ class PartialMazeConfig(TypedDict, total=False):
     OUTPUT_FILE: str
     PERFECT: bool
     SEED: int
+    ANIMATION: bool
 
 
 DEFAULT_CONFIG: MazeConfig = {
@@ -45,6 +48,7 @@ DEFAULT_CONFIG: MazeConfig = {
     "OUTPUT_FILE": "maze_output.txt",
     "PERFECT": True,
     "SEED": 42,
+    "ANIMATION": True
 }
 
 
@@ -126,6 +130,8 @@ def parse_line(
         config["OUTPUT_FILE"] = raw_value
     elif key == "PERFECT":
         config["PERFECT"] = parse_bool(raw_value)
+    elif key == "ANIMATION":
+        config["ANIMATION"] = parse_bool(raw_value)
     else:
         raise ValueError(f"Unrecognized config key: {key}")
 
@@ -215,6 +221,7 @@ def load_config(path: str) -> MazeConfig:
     try:
         return check_missing(config)
     except ValueError as e:
+        print("Error validating config:", config)
         print(f"ERROR: {e}")
         print("Using default value...")
         return DEFAULT_CONFIG

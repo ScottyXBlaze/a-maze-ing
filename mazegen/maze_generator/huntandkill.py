@@ -23,6 +23,7 @@ class HuntAndKill:
         """
         self.width = size[0]
         self.height = size[1]
+        print(f"maze size: {self.width}Wx{self.height}H")
         self.maze = grid
         self.forty_two_positions = forty_two_positions
 
@@ -109,7 +110,7 @@ class HuntAndKill:
         pos: tuple[int, int] = (0, 0)
 
         while len(available_wall) < 2:
-            pos = (self.rng.randint(0, self.width - 1), self.rng.randint(0, self.height - 1))
+            pos = (self.rng.randint(0, self.height - 1), self.rng.randint(0, self.width - 1))
             available_wall = self.check_walls(pos)
 
         for wall in available_wall:
