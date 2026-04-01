@@ -29,6 +29,7 @@ debug: ${VENV}
 	@${PY} -m pdb a_maze_ing.py config.txt
 
 clean:
+	@echo "${C_BLUE}Removing temporary files or caches\n...${C_RESET}"
 	@${RM} .mypy_cache
 	@${RM} */__pycache__
 	@${RM} */*/__pycache__
@@ -40,9 +41,13 @@ lint: ${VENV}
 	@echo "${C_BLUE}Everything is safe${C_RESET}"
 
 lint-strict: ${VENV}
+	@echo "${C_BLUE}Running flake8\n...${C_RESET}"
 	@${PY} -m flake8 . --exclude=${VENV}
+	@echo "${C_GREEN}flake8 done successfully\n\n${C_RESET}"
+	@echo "${C_BLUE}Running mypy --strict${C_RESET}"
+	@echo "${C_MAGENTA}Note: 'mlx' is a third-party library without type stubs; related mypy warnings are expected.${C_RESET}"
+	@echo "${C_BLUE}...${C_RESET}"
 	@${PY} -m mypy . --strict
-	@echo "${C_BLUE}Everything is safe${C_RESET}"
 
 re: delete install
 

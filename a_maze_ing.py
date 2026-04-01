@@ -150,12 +150,16 @@ class Main:
             maze (list): the maze you want to draw
         """
         pos: list[int] = [0, 0]
+        tmp_pos = (pos[0], pos[1])
         for row in maze:
             for colons in row:
-                self.draw(colons, pos, color)
+                self.draw(colons, tmp_pos, color)
                 pos[0] += self.cell_size
+                tmp_pos = (pos[0], pos[1])
+
             pos[0] = 0
             pos[1] += self.cell_size
+            tmp_pos = (pos[0], pos[1])
         for logo_pos in self.maze_generator.get_forty_two_positions():
             self.color_cell(
                 (logo_pos[1] * self.cell_size, logo_pos[0] * self.cell_size),
@@ -270,7 +274,6 @@ class Main:
                         self.mlx_ptr, self.win_mlx, x, y, color
                     )
 
-
     def color_cell(self, pos: tuple[int, int], color: int) -> None:
         for x in range(
             pos[0] + 2,
@@ -344,9 +347,9 @@ class Main:
             print("Animation Turned on!")
 
     def key_pressed(self, keynum: int, _: object) -> None:
-        if keynum == 103: # G
+        if keynum == 103:  # G
             self.new_maze(_)
-        elif keynum == 115: # S
+        elif keynum == 115:  # S
             if not self.showed_path:
                 path = self.maze_solver.solve_as_string()
                 self.show_path(path, self.color_choice[2])
@@ -354,11 +357,11 @@ class Main:
             else:
                 self.hide_path()
                 self.showed_path = 0
-        elif keynum == 113: # Q
+        elif keynum == 113:  # Q
             self.exit_window(_)
-        elif keynum == 111: # O
+        elif keynum == 111:  # O
             self.give_output_file()
-        elif keynum == 99: # C
+        elif keynum == 99:  # C
             self.change_color()
         elif keynum == 97:
             self.toggle_animation()
