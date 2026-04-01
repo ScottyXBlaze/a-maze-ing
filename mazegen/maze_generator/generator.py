@@ -73,7 +73,11 @@ class MazeGenerator:
         for pos in positions:
             self.maze[pos[0]][pos[1]] = "42"
         generator = HuntAndKill(
-            (self.width, self.height), self.maze, positions, seed=seed, perfect=self.perfect
+            (self.width, self.height),
+            self.maze,
+            positions,
+            seed=seed,
+            perfect=self.perfect
             )
         generator.run()
         for pos in self.get_forty_two_positions():
