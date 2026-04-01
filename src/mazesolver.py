@@ -37,6 +37,16 @@ class MazeSolver:
             self,
             position: tuple[int, int]
             ) -> list[tuple[str, tuple[int, int]]]:
+        """Checks all the neighbors of th cell
+
+        Args:
+            position (tuple[int, int]): the position of the cell
+             that we want to check
+
+        Returns:
+            list[tuple[str, tuple[int, int]]]: direciton and position of 
+             the neighbors cells
+        """
         row, col = position
         cell = self._cell_value(row, col)
         result = []
