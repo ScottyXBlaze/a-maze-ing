@@ -2,18 +2,6 @@ from pathlib import Path
 from typing import TypedDict, TypeGuard
 from .parsers import Parser
 
-REQUIRED_KEYS = {
-    "WIDTH",
-    "HEIGHT",
-    "ENTRY",
-    "EXIT",
-    "OUTPUT_FILE",
-    "PERFECT",
-    "SEED",
-    "ANIMATION",
-    "ALGO",
-}
-
 
 class InputParser:
     class PartialMazeConfig(TypedDict, total=False):
@@ -48,6 +36,18 @@ class InputParser:
 
         self.parsers = Parser()
 
+        self.required_keys = {
+            "WIDTH",
+            "HEIGHT",
+            "ENTRY",
+            "EXIT",
+            "OUTPUT_FILE",
+            "PERFECT",
+            "SEED",
+            "ANIMATION",
+            "ALGO",
+        }
+
         self.default_config: InputParser.MazeConfig = {
             "WIDTH": 20,
             "HEIGHT": 20,
@@ -65,14 +65,14 @@ class InputParser:
             self.default_config["ALGO"] = algo_name.upper()
 
     def parse_line(self, line: str, config: PartialMazeConfig) -> None:
-        """Take all the string to convert them into key/value with a dictionnary
+        """Check each line and convert them with the available parsers
 
         Args:
-            line (str): the string we want to convert
-            config (MazeConfig): the dictionary we want to put the config
+            line (str): The line of the key-value to parse
+            config (PartialMazeConfig): the config class
 
         Raises:
-            ValueError: if the format is invalid (no '=')
+            ValueError: If there is not '=' in the line
             ValueError: if the key is unrecognized
         """
         stripped = line.strip()
@@ -131,27 +131,40 @@ class InputParser:
 
     def validate_config(self, config: MazeConfig) -> None:
         if not (0 < config["WIDTH"] <= 100):
-            raise ValueError(f"Invalid config value for WIDTH: {config['WIDTH']}")
+            raise ValueError(
+                f"Invalid config value for WIDTH: {config['WIDTH']}"
+                )
         if not (0 < config["HEIGHT"] <= 50):
-            raise ValueError(f"Invalid config value for HEIGHT: {config['HEIGHT']}")
+            raise ValueError(
+                f"Invalid config value for HEIGHT: {config['HEIGHT']}"
+                )
         if not (
             0 <= config["ENTRY"][0] < config["WIDTH"]
             and 0 <= config["ENTRY"][1] < config["HEIGHT"]
         ):
-            raise ValueError(f"Invalid config value for ENTRY: {config['ENTRY']}")
+            raise ValueError(
+                f"Invalid config value for ENTRY: {config['ENTRY']}"
+                )
         if not (
             0 <= config["EXIT"][0] < config["WIDTH"]
             and 0 <= config["EXIT"][1] < config["HEIGHT"]
         ):
-            raise ValueError(f"Invalid config value for EXIT: {config['EXIT']}")
+            raise ValueError(
+                f"Invalid config value for EXIT: {config['EXIT']}"
+                )
         if config["ENTRY"] == config["EXIT"]:
-            raise ValueError("Invalid config: ENTRY and EXIT cannot be the same")
+            raise ValueError(
+                "Invalid config: ENTRY and EXIT cannot be the same"
+                )
 
         if config["WIDTH"] <= 8 or config["HEIGHT"] <= 6:
             print("=== WARNING! ===")
-            print("The maze is too small to include the '42' pattern. ENTRY and EXIT can be anywhere.")
-        for pos in self.get_forty_two_positions(config["WIDTH"], config["HEIGHT"]):
-            # pos is (row, col), convert to (x, y) for comparison
+            print(
+                "The maze is too small to include the '42' pattern.",
+                "ENTRY and EXIT can be anywhere."
+                )
+        for pos in self.get_forty_two_positions(
+                config["WIDTH"], config["HEIGHT"]):
             pos_xy = (pos[1], pos[0])
             if pos_xy == config["ENTRY"] or pos_xy == config["EXIT"]:
                 raise ValueError(
@@ -159,16 +172,17 @@ class InputParser:
     {pos_xy} reserved for '42'"
                 )
 
-    def is_complete_config(self, config: PartialMazeConfig) -> TypeGuard[MazeConfig]:
-        return all(key in config for key in REQUIRED_KEYS)
+    def is_complete_config(
+            self, config: PartialMazeConfig
+            ) -> TypeGuard[MazeConfig]:
+        return all(key in config for key in self.required_keys)
 
     def check_missing(self, config: PartialMazeConfig) -> MazeConfig:
-        missing = REQUIRED_KEYS - set(config)
+        missing = self.required_keys - set(config)
         if missing:
             missing_keys = ", ".join(sorted(missing))
             raise ValueError(f"Missing required config keys: {missing_keys}")
         if not self.is_complete_config(config):
-            # Defensive guard for static typing.
             raise ValueError("Invalid config structure")
         self.validate_config(config)
         return config

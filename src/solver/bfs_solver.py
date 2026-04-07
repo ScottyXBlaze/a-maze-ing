@@ -36,7 +36,7 @@ class BFSSolver(BaseSolver):
             return []
 
         queue = deque([self.starting])
-        visited = {self.starting}
+        visited: set = {self.starting}
         previous: dict[tuple[int, int], tuple[tuple[int, int], str]] = {}
 
         while queue:

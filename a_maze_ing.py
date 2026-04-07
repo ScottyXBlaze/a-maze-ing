@@ -44,7 +44,17 @@ class Main:
             seed=self.config["SEED"]
         )
 
-        self.maze_solver = self.get_algorithm()(self.maze, self.config["ENTRY"], self.config["EXIT"])
+        self.maze_solver = self.get_algorithm()(
+            self.maze,
+            (
+                self.config["ENTRY"][1],
+                self.config["ENTRY"][0]
+                ),
+            (
+                self.config["EXIT"][1],
+                self.config["EXIT"][0]
+                )
+            )
 
         self.mlx_ptr: Any = self.m.mlx_init()
         self.width, self.height = self.get_window_size()
@@ -101,12 +111,12 @@ class Main:
         i = 0
         while (nbr >> i) != 0:
             if ((nbr >> i) & 1) == 1:
-                if i == 0:  # North
+                if i == 0:
                     for x in range(pos[0], pos[0] + self.cell_size):
                         self.m.mlx_pixel_put(
                             self.mlx_ptr, self.win_mlx, x, pos[1], color
                         )
-                if i == 1:  # East
+                if i == 1:
                     for y in range(pos[1], pos[1] + self.cell_size):
                         self.m.mlx_pixel_put(
                             self.mlx_ptr,
@@ -115,7 +125,7 @@ class Main:
                             y,
                             color,
                         )
-                if i == 2:  # South
+                if i == 2:
                     for x in range(pos[0], pos[0] + self.cell_size):
                         self.m.mlx_pixel_put(
                             self.mlx_ptr,
@@ -124,7 +134,7 @@ class Main:
                             pos[1] + self.cell_size,
                             color,
                         )
-                if i == 3:  # West
+                if i == 3:
                     for y in range(pos[1], pos[1] + self.cell_size):
                         self.m.mlx_pixel_put(
                             self.mlx_ptr, self.win_mlx, pos[0], y, color
@@ -219,7 +229,6 @@ class Main:
             )
             if self.config["ANIMATION"]:
                 self.m.mlx_do_sync(self.mlx_ptr)
-
 
     def cell_center(self, pos: tuple[int, int]) -> tuple[int, int]:
         """Calculate the center of the maze
@@ -343,9 +352,9 @@ class Main:
             print("Animation Turned on!")
 
     def key_pressed(self, keynum: int, _: object) -> None:
-        if keynum == 103:  # G
+        if keynum == 103:
             self.new_maze(_)
-        elif keynum == 115:  # S
+        elif keynum == 115:
             if not self.showed_path:
                 path = self.maze_solver.solve_as_string()
                 self.draw_path(path, self.color_choice[2])
@@ -353,13 +362,13 @@ class Main:
             else:
                 self.hide_path()
                 self.showed_path = 0
-        elif keynum == 113:  # Q
+        elif keynum == 113:
             self.exit_window(_)
-        elif keynum == 111:  # O
+        elif keynum == 111:
             self.give_output_file()
-        elif keynum == 99:  # C
+        elif keynum == 99:
             self.change_color()
-        elif keynum == 97:  # A
+        elif keynum == 97:
             self.toggle_animation()
 
     def run(self) -> None:
@@ -372,6 +381,7 @@ class Main:
 def main() -> None:
     main = Main()
     main.run()
+
 
 if __name__ == "__main__":
     p = Process(target=main)
