@@ -4,7 +4,16 @@ from .parsers import Parser
 
 
 class InputParser:
+    """Basic Input parsers for the maze generator, it is used to parse the
+    config file and check if all the config are valid, it also contains
+    some useful function to check edge cases and to get the position of the
+    '42' pattern in the maze
+
+    Raises:
+        ValueError: If the config file is invalid or if there is a missing key
+    """
     class PartialMazeConfig(TypedDict, total=False):
+        """Partial config type hint, used during parsing"""
         WIDTH: int
         HEIGHT: int
         ENTRY: tuple[int, int]
@@ -33,6 +42,8 @@ class InputParser:
         ALGO: str
 
     def __init__(self) -> None:
+        """Everything start here
+        """
 
         self.parsers = Parser()
 
@@ -61,6 +72,7 @@ class InputParser:
         }
 
     def set_algo(self, algo_name: str) -> None:
+        """Set the algorithm to use for solving the maze"""
         if algo_name.upper() in {"DFS", "BFS", "ASTAR", "AUTO"}:
             self.default_config["ALGO"] = algo_name.upper()
 
@@ -109,13 +121,23 @@ class InputParser:
     def get_forty_two_positions(
         self, width: int, height: int
     ) -> tuple[tuple[int, int], ...]:
+        """Get all the position of the 42 logo in the maze if there is one
+
+        Args:
+            width (int): the width of the maze
+            height (int): the height of the maze
+
+        Returns:
+            tuple[tuple[int, int], ...]: The list of the position of the 42
+            logo in the maze, empty if there is no 42 logo
+        """
         center_y = width // 2
         center_x = height // 2
-        positions: list[tuple[int, int]] = []
+        positions: set[tuple[int, int]] = set()
         if width <= 8 or height <= 6:
             return tuple(positions)
         for i in range(3, 0, -1):
-            positions.extend(
+            positions.update(
                 [
                     (center_x - i + 1, center_y - 3),
                     (center_x - i + 1, center_y + 3),
@@ -130,6 +152,14 @@ class InputParser:
         return tuple(positions)
 
     def validate_config(self, config: MazeConfig) -> None:
+        """Validate every settings in the config
+
+        Args:
+            config (MazeConfig): The dict that has all the settings
+
+        Raises:
+            ValueError: If any of the settings is invalid
+        """
         if not (0 < config["WIDTH"] <= 100):
             raise ValueError(
                 f"Invalid config value for WIDTH: {config['WIDTH']}"
@@ -175,9 +205,30 @@ class InputParser:
     def is_complete_config(
             self, config: PartialMazeConfig
             ) -> TypeGuard[MazeConfig]:
+        """Check if every config is in the dictionnary
+
+        Args:
+            config (PartialMazeConfig): The dictionnary of the config
+
+        Returns:
+            TypeGuard[MazeConfig]: boolean that indicate if the config is
+              complete or not
+        """
         return all(key in config for key in self.required_keys)
 
     def check_missing(self, config: PartialMazeConfig) -> MazeConfig:
+        """Check if all the config are in the dictionnary
+
+        Args:
+            config (PartialMazeConfig): The dictionnary of the config
+
+        Raises:
+            ValueError: If any required config key is missing
+            ValueError: If the config structure is invalid
+
+        Returns:
+            MazeConfig: The complete maze configuration
+        """
         missing = self.required_keys - set(config)
         if missing:
             missing_keys = ", ".join(sorted(missing))
@@ -188,6 +239,15 @@ class InputParser:
         return config
 
     def load_config(self, path: str) -> MazeConfig:
+        """Load the configuration in the path
+
+        Args:
+            path (str): The path of the file we want to load the config from
+
+        Returns:
+            MazeConfig: The complete maze configuration, set as default
+              if there is an error
+        """
         config_path = Path(path)
         config: InputParser.PartialMazeConfig = {}
 

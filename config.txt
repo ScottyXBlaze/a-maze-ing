@@ -31,4 +31,4 @@ ANIMATION = 1
 
 # Algorithm to generate the maze
 # Valid: 'DFS', 'BFS', 'ASTAR' or 'AUTO'
-ALGO = DFS
+ALGO = AUTO

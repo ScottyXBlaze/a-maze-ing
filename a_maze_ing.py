@@ -6,10 +6,21 @@ from multiprocessing import Process
 import mlx
 
 from mazegen import MazeGenerator
-from src import InputParser, DFSSolver, BFSSolver, AStarSolver
+from src import InputParser, DFSSolver, BFSSolver, AStarSolver, BaseSolver
 
 
 def rgba(r: int, g: int, b: int, a: int = 255) -> int:
+    """Convert rgba format into an integer (#ffffffff format)
+
+    Args:
+        r (int): red
+        g (int): green
+        b (int): blue
+        a (int, optional): opacity. Defaults to 255.
+
+    Returns:
+        int: The transformed rgba color
+    """
     return (a << 24) | (r << 16) | (g << 8) | b
 
 
@@ -44,17 +55,7 @@ class Main:
             seed=self.config["SEED"]
         )
 
-        self.maze_solver = self.get_algorithm()(
-            self.maze,
-            (
-                self.config["ENTRY"][1],
-                self.config["ENTRY"][0]
-                ),
-            (
-                self.config["EXIT"][1],
-                self.config["EXIT"][0]
-                )
-            )
+        self.maze_solver = self.get_algorithm()
 
         self.mlx_ptr: Any = self.m.mlx_init()
         self.width, self.height = self.get_window_size()
@@ -62,15 +63,44 @@ class Main:
             self.mlx_ptr, self.width, self.height, "A-Maze-Ing!"
         )
 
-    def get_algorithm(self) -> Any:
+    def get_algorithm(self) -> BaseSolver:
+        """Get the algorithm from the settings
+
+        Returns:
+            BaseSolver: The class of the solver
+        """
+        entry = (
+            self.config["ENTRY"][1],
+            self.config["ENTRY"][0]
+        )
+        exit = (
+            self.config["EXIT"][1],
+            self.config["EXIT"][0]
+        )
         if self.config["ALGO"] == "DFS":
-            return DFSSolver
+            return DFSSolver(
+                self.maze,
+                entry,
+                exit
+            )
         elif self.config["ALGO"] == "BFS":
-            return BFSSolver
+            return BFSSolver(
+                self.maze,
+                entry,
+                exit
+            )
         elif self.config["ALGO"] == "ASTAR":
-            return AStarSolver
+            return AStarSolver(
+                self.maze,
+                entry,
+                exit
+            )
         else:
-            return AStarSolver
+            return AStarSolver(
+                self.maze,
+                entry,
+                exit
+            )
 
     def get_window_size(self) -> tuple[int, int]:
         """Return the best size of the window
@@ -83,6 +113,8 @@ class Main:
         return (width, height)
 
     def show_help(self) -> None:
+        """Show help message
+        """
         print("------------------------------------")
         print("=== Welcome to the world of maze ===")
         print("------------------------------------")
@@ -245,6 +277,11 @@ class Main:
         )
 
     def get_colors(self) -> list[tuple[int, int, int]]:
+        """Return The list of color in the maze
+
+        Returns:
+            list[tuple[int, int, int]]: list of 3 color each
+        """
         return [
             (rgba(236, 102, 102), rgba(137, 169, 238), rgba(255, 255, 255)),
             (rgba(255, 111, 105), rgba(222, 248, 255), rgba(127, 229, 186)),
@@ -260,6 +297,14 @@ class Main:
         color: int,
         thickness: int
     ) -> None:
+        """Draw line in the window
+
+        Args:
+            start (tuple[int, int]): The starting point of the maze
+            end (tuple[int, int]): The ending point of the maze
+            color (int): The color of the line
+            thickness (int): The thickness of the line
+        """
         x1, y1 = start
         x2, y2 = end
         half = thickness // 2
@@ -280,6 +325,12 @@ class Main:
         self.m.mlx_hook(self.win_mlx, 33, 0, self.exit_window, None)
 
     def color_cell(self, pos: tuple[int, int], color: int) -> None:
+        """Color a cells
+
+        Args:
+            pos (tuple[int, int]): The position of the cell
+            color (int): The color of the cell in rgba format
+        """
         for x in range(
             pos[0] + 2,
             pos[0] + self.cell_size - 2,
@@ -291,6 +342,12 @@ class Main:
                 self.m.mlx_pixel_put(self.mlx_ptr, self.win_mlx, x, y, color)
 
     def get_maze_output(self, file_path: str | None = None) -> None:
+        """Give the output of the program in a file
+
+        Args:
+            file_path (str | None, optional): The path of the output we want.
+              Defaults to None.
+        """
         maze = ""
         path = self.maze_solver.solve_as_string()
         for row in self.maze:
@@ -311,9 +368,16 @@ class Main:
             f.write(path if path is not None else "No solution")
 
     def exit_window(self, _: object) -> None:
+        """Exit the window
+
+        Args:
+            _ (object): Nothing (just to avoid error with mlx)
+        """
         self.m.mlx_loop_exit(self.mlx_ptr)
 
-    def new_maze(self, _: object) -> None:
+    def new_maze(self) -> None:
+        """Generate a new maze and show it in the window
+        """
         self.maze = self.maze_generator.generate_maze()
         self.maze_solver.set_new_maze(self.maze)
         self.m.mlx_clear_window(self.mlx_ptr, self.win_mlx)
@@ -323,13 +387,19 @@ class Main:
             self.draw_path(path, self.color_choice[2])
 
     def hide_path(self) -> None:
+        """Hide the path in the window
+        """
         self.m.mlx_clear_window(self.mlx_ptr, self.win_mlx)
         self.draw_cells(self.maze, self.color_choice[0])
 
     def give_output_file(self) -> None:
+        """Give the output file with the OUTPUT_FILE in the config
+        """
         self.get_maze_output(self.config["OUTPUT_FILE"])
 
     def change_color(self) -> None:
+        """Change the color of the cell and path
+        """
         if not self.color_choices:
             self.color_choices = self.get_colors()
 
@@ -344,6 +414,8 @@ class Main:
             self.draw_path(path, self.color_choice[2])
 
     def toggle_animation(self) -> None:
+        """Toggle animation with on and off
+        """
         if self.config["ANIMATION"]:
             self.config["ANIMATION"] = False
             print("Animation Turned off!")
@@ -352,8 +424,14 @@ class Main:
             print("Animation Turned on!")
 
     def key_pressed(self, keynum: int, _: object) -> None:
+        """Handle key pressed by the users
+
+        Args:
+            keynum (int): the X11 key the user pressed
+            _ (object): Just to avoid error with mlx
+        """
         if keynum == 103:
-            self.new_maze(_)
+            self.new_maze()
         elif keynum == 115:
             if not self.showed_path:
                 path = self.maze_solver.solve_as_string()
@@ -372,6 +450,8 @@ class Main:
             self.toggle_animation()
 
     def run(self) -> None:
+        """Run the program
+        """
         self.draw_cells(self.maze, self.color_choice[0])
         self.m.mlx_hook(self.win_mlx, 33, 0, self.exit_window, None)
         self.m.mlx_key_hook(self.win_mlx, self.key_pressed, None)
@@ -379,6 +459,8 @@ class Main:
 
 
 def main() -> None:
+    """The main program
+    """
     main = Main()
     main.run()
 

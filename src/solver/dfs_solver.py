@@ -20,7 +20,8 @@ class DFSSolver(BaseSolver):
         only if he founds the path or that every available cells are visited
 
         Returns:
-            Optional[List[str]]: the path in a list or None if no path was found
+            Optional[List[str]]: the path in a list or None if no path was
+            found
         """
         if (
             not self.maze

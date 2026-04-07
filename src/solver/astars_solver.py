@@ -34,7 +34,8 @@ class AStarSolver(BaseSolver):
         find the most optimal path
 
         Returns:
-            Optional[List[str]]: the path in a list or None if no path was found
+            Optional[List[str]]: the path in a list or None if no path was
+            found
         """
         start = self.starting
         goal = self.ending
@@ -66,7 +67,9 @@ class AStarSolver(BaseSolver):
 
                 priority = new_cost + self.heuristic(neighbor)
 
-                heapq.heappush(open_set, (priority, new_cost, neighbor, new_path))
+                heapq.heappush(
+                    open_set, (priority, new_cost, neighbor, new_path)
+                    )
 
         return None
 

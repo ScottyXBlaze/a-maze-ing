@@ -1,4 +1,9 @@
 class Parser:
+    """Basic parsers that use to convert string into an apropriated type
+
+    Raises:
+        ValueError: If the string cannot be converted into the expected type
+    """
     @staticmethod
     def parse_bool(value: str) -> bool:
         """Translate a string into a boolean
