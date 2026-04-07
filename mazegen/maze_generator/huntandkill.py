@@ -70,6 +70,12 @@ class HuntAndKill:
         bits &= ~(1 << bit_index)  # Clear the bit
         self.maze[pos[0]][pos[1]] = hex(bits)[2:].upper()
 
+    def add_wall(self, pos: tuple[int, int], direction: str) -> None:
+        bits = int(self.maze[pos[0]][pos[1]], 16)
+        bit_index = self.dir_bits[direction]
+        bits |= 1 << bit_index
+        self.maze[pos[0]][pos[1]] = hex(bits)[2:].upper()
+
     def __is_valid_pos(self, row: int, col: int) -> bool:
         return 0 <= row < self.height and 0 <= col < self.width
 
@@ -129,11 +135,34 @@ class HuntAndKill:
 
             opposite_wall = self.check_walls(opposite_cell_pos)
 
-            if len(opposite_wall) < 2:
+            if len(opposite_wall) < 2 or len(available_wall) < 2:
                 continue
+            else:
+                self.delete_wall_between(pos, opposite_cell_pos)
+                return
 
-            self.delete_wall_between(pos, opposite_cell_pos)
+    def restore_one_wall(self, pos: tuple[int, int]) -> None:
+        available_neighbors: list[str] = []
+        for direction, (dx, dy) in self.dir_offsets.items():
+            new_row, new_col = pos[0] + dx, pos[1] + dy
+            if self.__is_valid_pos(new_row, new_col):
+                available_neighbors.append(direction)
+
+        if not available_neighbors:
             return
+
+        direction = self.rng.choice(available_neighbors)
+        dx, dy = self.dir_offsets[direction]
+        neighbor = (pos[0] + dx, pos[1] + dy)
+        opposite_path = {"N": "S", "S": "N", "E": "W", "W": "E"}
+        self.add_wall(pos, direction)
+        self.add_wall(neighbor, opposite_path[direction])
+
+    def avoid_zero_cells(self) -> None:
+        for row in range(self.height):
+            for col in range(self.width):
+                if self.maze[row][col] == "0":
+                    self.restore_one_wall((row, col))
 
     def check_directions_unvisited(self, pos: tuple[int, int]) -> list[str]:
         directions = []
@@ -176,7 +205,10 @@ class HuntAndKill:
             self.link_with_visited(next_pos)
             self.generate_path(next_pos)
         if not self.perfect:
-            for _ in range((self.width*self.height) // 5):
+            for _ in range(
+                int((self.width*self.height) * self.perfect_percent)
+            ):
                 self.delete_random_walls()
+            self.avoid_zero_cells()
         for pos in self.forty_two_positions:
             self.maze[pos[0]][pos[1]] = "F"
