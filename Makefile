@@ -51,7 +51,7 @@ lint-strict: ${VENV}
 	@${PY} -m flake8 . --exclude=${VENV}
 	@echo "${C_GREEN}flake8 done successfully\n\n${C_RESET}"
 	@echo "${C_BLUE}Running mypy --strict${C_RESET}"
-	@echo "${C_MAGENTA}Note: 'mlx' is a third-party library without type stubs; related mypy warnings are expected.${C_RESET}"
+	@echo "${C_MAGENTA}Note: 'mlx' is a third-party library without type hints; related mypy warnings are expected.${C_RESET}"
 	@echo "${C_BLUE}...${C_RESET}"
 	@${PY} -m mypy . --strict
 
