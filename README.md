@@ -89,7 +89,80 @@ This hunt or search for unvisited cells that has a visited neighbor
 __`Kill` stage__:
 Generate path with all the unvisited cells until it reaches a dead-end 
 
-### *Justification:*
-We chose the Hunt-and-Kill algorithm because it is simple to implement, memory-efficient, and generates perfect mazes with a good balance between randomness and structure. It also makes the seed implementation easier and we can control the generation to match what we want (direction or hunting algorithm).
+### *why?:*
 
-###
+The **Hunt-and-Kill** algorithm was selected due to its simplicity of implementation, low memory overhead, and its ability to generate perfect mazes—that is, mazes without loops and with a unique path between any two points.
+
+Additionally, it provides a well-balanced combination of randomness and structural coherence, resulting in visually and functionally effective maze layouts.
+
+Another key advantage is its compatibility with seed-based generation, allowing for reproducible results. Furthermore, the algorithm offers a level of control over the generation process, particularly in guiding directional behavior during the hunt phase, enabling us to tailor the output to specific requirements.
+
+## Reusability:
+
+All functions are reusable, with the exception of those defined in a_maze_ing.py and input_validation.py, which are specifically tailored to input handling and application-specific logic.
+
+Several parts of the code are designed to be reusable across different contexts:
+
+-	Maze generation logic:
+The implementation of the Hunt-and-Kill algorithm is modular and independent of input/output. This allows it to be reused in other projects requiring maze generation, regardless of how the maze is displayed or stored.
+-	Grid and data structures:
+The representation of the maze (e.g., grid, cells, neighbors handling) is generic and can be adapted for other grid-based problems such as pathfinding, simulations, or games.
+-	Functions responsible for tasks like neighbor selection, boundary checking, or movement logic are decoupled and can be reused in similar algorithms (e.g., DFS, Prim’s algorithm).
+-	Algorithm customization hooks:
+The ability to adjust direction priorities or hunting strategies makes the core algorithm flexible and reusable for variations or extensions without modifying its structure.
+
+Overall, the code emphasizes separation of concerns, making each component reusable, testable, and adaptable to other applications.
+
+## Team and project management:
+
+### The roles of each team member:
+All team members contributed collaboratively to the design, development, and testing of the project. Responsibilities were shared equally, without strict role separation, allowing for continuous peer review and collective decision-making throughout the implementation process.
+
+***More precision? Ok, here they are:***
+---
+**`tiana-an`**:
+-	developed the function that renders walls by interpreting the bits of a hexadecimal parameter, determining which walls to display.
+-	contributed to the maze generation process as string.
+-	was responsible for implementing the 42 logo at the center of the maze.
+---
+**`nyramana`**:
+-	contributed to the maze generation process as string.
+-	was mainly responsible for the development of the pathfinding algorithm in the maze.
+-	was responsible for the maze visual design, including colors and animations...
+---
+### Anticipated planning and evolution
+
+At the beginning of the project, we first studied how the MLX library works in order to handle rendering. We then experimented with drawing maze walls based on the bits of a hexadecimal value. This approach was later combined with a random generation process, and after several adjustments and refinements, it successfully worked. Finally, we added the 42 logo at the center of the maze.
+
+The pathfinding part was more challenging. We initially attempted to implement three algorithms (BFS, DFS, and A*) one after another, but early attempts were unsuccessful. After several iterations, we managed to successfully implement BFS, which helped us identify the key to the problem. Since we had already started working on the other algorithms, we continued refining them until they were completed successfully as well.
+
+In the final stage, we focused on adding visual decorations to improve the overall appearance of the maze.
+
+## Specific tools used:
+
+The project used the **MLX library**, provided in the subject, for rendering and graphical display of the maze.
+
+## Advanced Features
+
+from what is said before, we implemented multiple pathfinding algorithms to explore different strategies for solving the maze:
+
+---
+-	BFS (Breadth-First Search):  
+BFS explores the maze in a systematic way, visiting all reachable neighboring cells step by step before moving further away from the starting point. Because it expands level by level, it always finds the shortest possible path in an unweighted maze. However, it can be slower and more memory-consuming since it stores many nodes during the search process.
+---
+-	DFS (Depth-First Search):  
+DFS explores one possible path as deeply as possible before backtracking when it reaches a dead end. This makes it simpler and often faster in practice, but it does not guarantee the shortest path. The result depends heavily on the order in which directions are explored, which can lead to very different solutions for the same maze.
+---
+-	A* (A-star):  
+A* improves the search efficiency by using a heuristic to estimate the distance from the current position to the goal. It combines the actual cost from the start with this estimated cost to prioritize the most promising paths. This allows it to find an optimal solution like BFS, but usually with fewer explored nodes, making it faster in large mazes.  
+It is based on the following formula:  
+f(n) = g(n) + h(n)  
+where:  
+g(n) is the cost from the start node to the current node
+h(n) is the heuristic estimation from the current node to the goal
+
+This approach allows A* to find an optimal path like BFS, while exploring fewer nodes and improving performance in large mazes.
+---
+
+***Runtime Help / Usage Information:***  
+During execution, the program displays helpful instructions in the terminal, as certain command-line options modify the behavior of the project. These options allow the user to control or adjust specific features, making the application more flexible and easier to use.
