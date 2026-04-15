@@ -1,10 +1,10 @@
 # Witdh of the maze
-# Valid: 0 to 100
-WIDTH = 100
+# Valid: 1 to 100
+WIDTH = 20
 
 # Height of the maze
-# Valid: 0 to 50
-HEIGHT = 50
+# Valid: 1 to 50
+HEIGHT = 20
 
 # Entry point of the maze
 # Valid: (x,y) or just x,y
@@ -12,7 +12,7 @@ ENTRY = 0,0
 
 # Exit point of the maze
 # Valid: (x,y) or just x,y
-EXIT = 99,49
+EXIT = 19,19
 
 # The output of the file
 OUTPUT_FILE = maze_output.txt

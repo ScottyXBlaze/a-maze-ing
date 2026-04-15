@@ -35,12 +35,12 @@ class BFSSolver(BaseSolver):
         if self.starting == self.ending:
             return []
 
-        queue = deque([self.starting])
-        visited: set = {self.starting}
+        queue: deque[tuple[int, int]] = deque([self.starting])
+        visited: set[tuple[int, int]] = {self.starting}
         previous: dict[tuple[int, int], tuple[tuple[int, int], str]] = {}
 
         while queue:
-            current = queue.popleft()
+            current: tuple[int, int] = queue.popleft()
 
             if current == self.ending:
                 break
@@ -55,8 +55,8 @@ class BFSSolver(BaseSolver):
         if self.ending not in visited:
             return None
 
-        directions = []
-        cursor = self.ending
+        directions: list[str] = []
+        cursor: tuple[int, int] = self.ending
         while cursor != self.starting:
             parent, direction = previous[cursor]
             directions.append(direction)
@@ -70,7 +70,7 @@ class BFSSolver(BaseSolver):
         Returns:
             str: The start-end path of the maze
         """
-        path = self.solve()
+        path: list[str] | None = self.solve()
         if path is None:
             return "NO PATH"
         return "".join(path)

@@ -5,7 +5,8 @@
 
 ## Description:
 
-Lost in a maze? Not anymore. A_maze_ing generates and solves mazes from scratch — a deep dive into algorithmic thinking, memory management and path finding in Python
+Lost in a maze? Not anymore. A_maze_ing generates and solves mazes from scratch — a deep dive into algorithmic thinking, memory management and path finding in Python.
+A_maze_ing is a python program that generates and sovles mazes with specified algorithms and interfaces. It implements A lot of python concepts like abscract class, inheritance, debugging, packaging, new specific data structure and a lot more.
 
 ### How it works
 The program generates a list of hexadecimal values representing the maze as strings.  
