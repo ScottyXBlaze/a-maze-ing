@@ -167,3 +167,13 @@ This approach allows A* to find an optimal path like BFS, while exploring fewer 
 
 ***Runtime Help / Usage Information:***  
 During execution, the program displays helpful instructions in the terminal, as certain command-line options modify the behavior of the project. These options allow the user to control or adjust specific features, making the application more flexible and easier to use.
+
+## Bonus Features
+
+The project includes several advanced optional features that enhance user experience and functionality:
+
+-	**Multiple Pathfinding Algorithms**: Implementation of three distinct pathfinding strategies (BFS, DFS, and A*) enables users to compare different solution approaches and choose based on their performance requirements.
+
+-	**Path Animation**: The solution path is visualized through animated rendering, allowing users to observe the maze-solving process in real-time. Animation behavior is controlled through interactive terminal instructions during execution.
+
+-	**Customizable Visualization**: The maze appearance can be customized through dynamic color adjustments, accessible via runtime commands displayed in the terminal during program execution.
