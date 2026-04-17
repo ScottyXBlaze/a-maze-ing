@@ -10,14 +10,15 @@ class HuntAndKill:
     if the maze is not perfect, it will delete some walls randomly to
     create loops in the maze.
     """
+
     def __init__(
-            self,
-            size: tuple[int, int],
-            grid: list[list[str]],
-            forty_two_positions: set[tuple[int, int]],
-            seed: int | None = None,
-            perfect: bool = True
-            ):
+        self,
+        size: tuple[int, int],
+        grid: list[list[str]],
+        forty_two_positions: set[tuple[int, int]],
+        seed: int | None = None,
+        perfect: bool = True,
+    ):
         """Initialize all the config for the maze Generator
 
         Args:
@@ -37,13 +38,16 @@ class HuntAndKill:
         self._rng = Random(seed)
         self._dir_bits = {"N": 0, "E": 1, "S": 2, "W": 3}
         self._dir_offsets: dict[str, tuple[int, int]] = {
-            "N": (-1, 0), "E": (0, 1), "S": (1, 0), "W": (0, -1)
-            }
+            "N": (-1, 0),
+            "E": (0, 1),
+            "S": (1, 0),
+            "W": (0, -1),
+        }
 
         self._perfect = perfect
         self._perfect_percent = 0.2
 
-    def hunt(self) -> tuple[int, int] | None:
+    def _hunt(self) -> tuple[int, int] | None:
         """Checks an unvisited cell that is near a visited one
 
         Returns:
@@ -57,11 +61,9 @@ class HuntAndKill:
                         return (i, j)
         return None
 
-    def delete_wall_between(
-            self,
-            pos1: tuple[int, int],
-            pos2: tuple[int, int]
-            ) -> None:
+    def _delete_wall_between(
+        self, pos1: tuple[int, int], pos2: tuple[int, int]
+    ) -> None:
         """Remove the wall between two positions
 
         Args:
@@ -76,10 +78,10 @@ class HuntAndKill:
 
         opposite_path = {"N": "S", "S": "N", "E": "W", "W": "E"}
         opposite = opposite_path[direction]
-        self.delete_wall(pos1, direction)
-        self.delete_wall(pos2, opposite)
+        self._delete_wall(pos1, direction)
+        self._delete_wall(pos2, opposite)
 
-    def delete_wall(self, pos: tuple[int, int], direction: str) -> None:
+    def _delete_wall(self, pos: tuple[int, int], direction: str) -> None:
         """Delete a wall of a cell
 
         Args:
@@ -91,7 +93,7 @@ class HuntAndKill:
         bits &= ~(1 << bit_index)  # Clear the bit
         self._maze[pos[0]][pos[1]] = hex(bits)[2:].upper()
 
-    def add_wall(self, pos: tuple[int, int], direction: str) -> None:
+    def _add_wall(self, pos: tuple[int, int], direction: str) -> None:
         """Add a wall to a cell
 
         Args:
@@ -103,7 +105,7 @@ class HuntAndKill:
         bits |= 1 << bit_index
         self._maze[pos[0]][pos[1]] = hex(bits)[2:].upper()
 
-    def __is_valid_pos(self, row: int, col: int) -> bool:
+    def _is_valid_pos(self, row: int, col: int) -> bool:
         """Check if the position is valid for the maze
 
         Args:
@@ -124,10 +126,10 @@ class HuntAndKill:
         Returns:
             list[str]: the list of direction that is visited (N, S, E, W)
         """
-        directions = []
+        directions: list[str] = []
         for direction, (dx, dy) in self._dir_offsets.items():
             new_row, new_col = pos[0] + dx, pos[1] + dy
-            if self.__is_valid_pos(new_row, new_col):
+            if self._is_valid_pos(new_row, new_col):
                 if (
                     self._maze[new_row][new_col] != "F"
                     and self._maze[new_row][new_col] != "42"
@@ -149,7 +151,7 @@ class HuntAndKill:
         try:
             number = int(self._maze[pos[0]][pos[1]], 16)
             for i in range(4):
-                if (((number >> i) & 1) == 1):
+                if ((number >> i) & 1) == 1:
                     if i == 0:
                         available_wall.append("N")
                     elif i == 1:
@@ -162,27 +164,26 @@ class HuntAndKill:
             print(e)
         return available_wall
 
-    def delete_random_walls(self) -> None:
-        """Delete a random wall in the maze
-        """
+    def _delete_random_walls(self) -> None:
+        """Delete a random wall in the maze"""
         available_wall: list[str] = []
         pos: tuple[int, int] = (0, 0)
 
         while len(available_wall) < 2:
             pos = (
                 self._rng.randint(0, self._height - 1),
-                self._rng.randint(0, self._width - 1)
+                self._rng.randint(0, self._width - 1),
             )
             available_wall = self.check_walls(pos)
 
         for wall in available_wall:
             opposite_cell_pos = (
                 pos[0] + self._dir_offsets.get(wall, (0, 0))[0],
-                pos[1] + self._dir_offsets.get(wall, (0, 0))[1]
+                pos[1] + self._dir_offsets.get(wall, (0, 0))[1],
             )
 
             # condition in the maze
-            if not self.__is_valid_pos(
+            if not self._is_valid_pos(
                 opposite_cell_pos[0], opposite_cell_pos[1]
             ):
                 continue
@@ -192,10 +193,10 @@ class HuntAndKill:
             if len(opposite_wall) < 2 or len(available_wall) < 2:
                 continue
             else:
-                self.delete_wall_between(pos, opposite_cell_pos)
+                self._delete_wall_between(pos, opposite_cell_pos)
                 return
 
-    def restore_one_wall(self, pos: tuple[int, int]) -> None:
+    def _restore_one_wall(self, pos: tuple[int, int]) -> None:
         """Restore a random wall of a cell that has no walls
 
         Args:
@@ -204,7 +205,7 @@ class HuntAndKill:
         available_neighbors: list[str] = []
         for direction, (dx, dy) in self._dir_offsets.items():
             new_row, new_col = pos[0] + dx, pos[1] + dy
-            if self.__is_valid_pos(new_row, new_col):
+            if self._is_valid_pos(new_row, new_col):
                 available_neighbors.append(direction)
 
         if not available_neighbors:
@@ -214,16 +215,15 @@ class HuntAndKill:
         dx, dy = self._dir_offsets[direction]
         neighbor = (pos[0] + dx, pos[1] + dy)
         opposite_path = {"N": "S", "S": "N", "E": "W", "W": "E"}
-        self.add_wall(pos, direction)
-        self.add_wall(neighbor, opposite_path[direction])
+        self._add_wall(pos, direction)
+        self._add_wall(neighbor, opposite_path[direction])
 
-    def avoid_zero_cells(self) -> None:
-        """Verify and solve every cell that has no wall
-        """
+    def _avoid_zero_cells(self) -> None:
+        """Verify and solve every cell that has no wall"""
         for row in range(self._height):
             for col in range(self._width):
                 if self._maze[row][col] == "0":
-                    self.restore_one_wall((row, col))
+                    self._restore_one_wall((row, col))
 
     def check_directions_unvisited(self, pos: tuple[int, int]) -> list[str]:
         """Checks every directions of a cell that are unvisited
@@ -237,12 +237,12 @@ class HuntAndKill:
         directions = []
         for direction, (dx, dy) in self._dir_offsets.items():
             new_row, new_col = pos[0] + dx, pos[1] + dy
-            if self.__is_valid_pos(new_row, new_col):
+            if self._is_valid_pos(new_row, new_col):
                 if self._maze[new_row][new_col] == "F":
                     directions.append(direction)
         return directions
 
-    def generate_path(self, pos: tuple[int, int]) -> None:
+    def _generate_path(self, pos: tuple[int, int]) -> None:
         """Generate a randomized path in the maze
 
         Args:
@@ -256,10 +256,10 @@ class HuntAndKill:
             direction = self._rng.choice(unvisited_neighbors)
             dx, dy = self._dir_offsets[direction]
             new_pos = (current_pos[0] + dx, current_pos[1] + dy)
-            self.delete_wall_between(current_pos, new_pos)
+            self._delete_wall_between(current_pos, new_pos)
             current_pos = new_pos
 
-    def link_with_visited(self, pos: tuple[int, int]) -> None:
+    def _link_with_visited(self, pos: tuple[int, int]) -> None:
         """Link and unvisited cell with a visited one
 
         Args:
@@ -270,29 +270,27 @@ class HuntAndKill:
             direction = self._rng.choice(visited_neighbors)
             dx, dy = self._dir_offsets[direction]
             new_pos = (pos[0] + dx, pos[1] + dy)
-            self.delete_wall_between(pos, new_pos)
+            self._delete_wall_between(pos, new_pos)
 
     def run(self) -> None:
-        """Run the Hunt and Kill algorithm to solve the maze
-        """
+        """Run the Hunt and Kill algorithm to solve the maze"""
         start_pos = (
             self._rng.randint(0, self._height - 1),
-            self._rng.randint(0, self._width - 1)
+            self._rng.randint(0, self._width - 1),
         )
         for pos in self._forty_two_positions:
             self._maze[pos[0]][pos[1]] = "42"
-        self.generate_path(start_pos)
+        self._generate_path(start_pos)
         while True:
-            next_pos = self.hunt()
+            next_pos = self._hunt()
             if not next_pos:
                 break
-            self.link_with_visited(next_pos)
-            self.generate_path(next_pos)
+            self._link_with_visited(next_pos)
+            self._generate_path(next_pos)
         if not self._perfect:
             for _ in range(
-                int((self._width*self._height) * self._perfect_percent)
+                int((self._width * self._height) * self._perfect_percent)
             ):
-                self.delete_random_walls()
-            self.avoid_zero_cells()
+                self._delete_random_walls()
         for pos in self._forty_two_positions:
             self._maze[pos[0]][pos[1]] = "F"

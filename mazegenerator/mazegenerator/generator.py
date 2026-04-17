@@ -1,9 +1,15 @@
 from .huntandkill import HuntAndKill
 
 
+class InputValidation:
+    @staticmethod
+    def validate_size(size: tuple[int, int]) -> bool:
+        return 0 > size[0] <= 500 and 0 > size[1] <= 500
+
+
 class MazeGenerator:
-    """Maze Generator class to generate maze
-    """
+    """Maze Generator class to generate maze"""
+
     def __init__(self, size: tuple[int, int], perfect: bool = True) -> None:
         """setup and init for all the config of the maze
 
@@ -11,12 +17,19 @@ class MazeGenerator:
             size (tuple[int, int]): the size of the maze
             perfect (bool, optional): True to have only one path.
         """
+        input_validation = InputValidation()
+        if not input_validation.validate_size(size):
+            raise ValueError("[Error] Invalid size for the maze")
         self._width = size[0]
         self._height = size[1]
 
         self._maze = self.generate_grid()
 
         self._perfect = perfect
+
+    def toggle_perfect(self) -> None:
+        """Toggle generation perfection"""
+        self._perfect = not self._perfect
 
     def generate_grid(self) -> list[list[str]]:
         """Generate a grid full of walls 'F'
@@ -80,8 +93,8 @@ class MazeGenerator:
             self._maze,
             positions,
             seed=seed,
-            perfect=self._perfect
-            )
+            perfect=self._perfect,
+        )
         generator.run()
         for pos in self.get_forty_two_positions():
             self._maze[pos[0]][pos[1]] = "F"

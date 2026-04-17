@@ -1,3 +1,4 @@
+from collections import deque
 from abc import abstractmethod, ABC
 
 
@@ -31,6 +32,7 @@ class BaseSolver(ABC):
         self.ending = ending
         self.height = len(maze)
         self.width = len(maze[0]) if maze else 0
+
 
     def _is_valid_pos(self, row: int, col: int) -> bool:
         """Verify if the coordinate is in the maze

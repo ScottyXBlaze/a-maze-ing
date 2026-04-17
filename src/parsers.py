@@ -1,5 +1,5 @@
 class Parser:
-    """Basic parsers that use to convert string into an apropriated type
+    """Basic parsers that use to convert string into an appropriated type
 
     Raises:
         ValueError: If the string cannot be converted into the expected type
@@ -26,7 +26,7 @@ class Parser:
 
     @staticmethod
     def parse_point(value: str) -> tuple[int, int]:
-        """Take a tuple like string and return its casted value into tuple
+        """Take a tuple like string and return its cast value into tuple
 
         Args:
             value (str): the tuple in string we want to convert

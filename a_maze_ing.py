@@ -1,13 +1,14 @@
 import random
 import sys
 from typing import Any
-from multiprocessing import Process
+import multiprocessing
 
 try:
     import mlx
 except ImportError as e:
     print(f"[Error] {e}")
     print("Install it manually or use make instead")
+    sys.exit(1)
 
 try:
     from mazegen import MazeGenerator
@@ -15,13 +16,15 @@ except ImportError as e:
     print(f"[Error] {e}")
     print(
         "Make sure to have the 'mazegen' file in the root"
-        + " or intstall the package as is"
+        + " or install the package as is"
     )
+    sys.exit(1)
 
 try:
     from src import InputParser, DFSSolver, BFSSolver, AStarSolver, BaseSolver
 except ImportError as e:
     print(f"[Error] importing utils from 'src/': {e}")
+    sys.exit(1)
 
 
 def rgba(r: int, g: int, b: int, a: int = 255) -> int:
@@ -84,16 +87,16 @@ class Main:
         Returns:
             BaseSolver: The class of the solver
         """
-        entry = (self.config["ENTRY"][1], self.config["ENTRY"][0])
-        exit = (self.config["EXIT"][1], self.config["EXIT"][0])
+        entry_point = (self.config["ENTRY"][1], self.config["ENTRY"][0])
+        exit_point = (self.config["EXIT"][1], self.config["EXIT"][0])
         if self.config["ALGO"] == "DFS":
-            return DFSSolver(self.maze, entry, exit)
+            return DFSSolver(self.maze, entry_point, exit_point)
         elif self.config["ALGO"] == "BFS":
-            return BFSSolver(self.maze, entry, exit)
+            return BFSSolver(self.maze, entry_point, exit_point)
         elif self.config["ALGO"] == "ASTAR":
-            return AStarSolver(self.maze, entry, exit)
+            return AStarSolver(self.maze, entry_point, exit_point)
         else:
-            return AStarSolver(self.maze, entry, exit)
+            return AStarSolver(self.maze, entry_point, exit_point)
 
     def get_window_size(self) -> tuple[int, int]:
         """Return the best size of the window
@@ -103,9 +106,10 @@ class Main:
         """
         width = self.config["WIDTH"] * self.cell_size + 2
         height = self.config["HEIGHT"] * self.cell_size + 2
-        return (width, height)
+        return width, height
 
-    def show_help(self) -> None:
+    @staticmethod
+    def show_help() -> None:
         """Show help message"""
         print("------------------------------------")
         print("=== Welcome to the world of maze ===")
@@ -127,7 +131,7 @@ class Main:
         """Draw a cell on the window
 
         Args:
-            nbr (str): the number in hexa to be printed
+            nbr_str (str): the number in hexa to be printed
             pos (tuple[int, int]): the position of the cell
             color (int, optional): the color of the cell
         """
@@ -169,12 +173,13 @@ class Main:
         """Get the input from the config file
 
         Returns:
-            dict: the dictionnary that contains every settings
+            dict: the dictionary that contains every setting
         """
         if len(sys.argv) != 2:
             print("Error: Missing config file argument.")
             print("Usage: python a_maze_ing.py <config_file>")
             sys.exit(1)
+            return None
         else:
             self.show_help()
             self.input_parsers = InputParser()
@@ -185,6 +190,7 @@ class Main:
 
         Args:
             maze (list): the maze you want to draw
+            color (int): the color of the cell
         """
         pos: list[int] = [0, 0]
         tmp_pos = (pos[0], pos[1])
@@ -222,6 +228,7 @@ class Main:
 
         Args:
             path (str): the path you want to follow
+            color (int): the color of the path
         """
         x = self.config["ENTRY"][0] * self.cell_size
         y = self.config["ENTRY"][1] * self.cell_size
@@ -268,7 +275,8 @@ class Main:
             pos[1] + (self.cell_size // 2),
         )
 
-    def get_colors(self) -> list[tuple[int, int, int]]:
+    @staticmethod
+    def get_colors() -> list[tuple[int, int, int]]:
         """Return The list of color in the maze
 
         Returns:
@@ -327,10 +335,7 @@ class Main:
             pos[0] + 2,
             pos[0] + self.cell_size - 2,
         ):
-            for y in range(
-                pos[1] + 2,
-                pos[1] + self.cell_size - 2,
-            ):
+            for y in range(pos[1] + 2, pos[1] + self.cell_size - 2):
                 self.m.mlx_pixel_put(self.mlx_ptr, self.win_mlx, x, y, color)
 
     def get_maze_output(self, file_path: str | None = None) -> None:
@@ -349,13 +354,15 @@ class Main:
         entry = (
             str(self.config["ENTRY"][0]) + "," + str(self.config["ENTRY"][1])
         )
-        exit = str(self.config["EXIT"][0]) + "," + str(self.config["EXIT"][1])
+        exit_point = (
+            str(self.config["EXIT"][0]) + "," + str(self.config["EXIT"][1])
+        )
         with open(file_path or "maze.txt", "w") as f:
             f.write(maze)
             f.write("\n")
             f.write(entry)
             f.write("\n")
-            f.write(exit)
+            f.write(exit_point)
             f.write("\n")
             f.write(path if path is not None else "No solution")
 
@@ -446,12 +453,11 @@ class Main:
 
 def main() -> None:
     """The main program"""
-    main = Main()
-    main.run()
+    Main().run()
 
 
 if __name__ == "__main__":
-    p = Process(target=main)
+    p = multiprocessing.Process(target=main)
     try:
         p.start()
         p.join()
