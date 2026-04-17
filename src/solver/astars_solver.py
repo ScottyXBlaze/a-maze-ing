@@ -45,6 +45,7 @@ class AStarSolver(BaseSolver):
         heapq.heappush(open_set, (0 + self.heuristic(start), 0, start, []))
 
         visited = set()
+        self.visited_cells = []
 
         while open_set:
             _, cost_so_far, current, path = heapq.heappop(open_set)
@@ -53,6 +54,8 @@ class AStarSolver(BaseSolver):
                 continue
 
             visited.add(current)
+            if not current == self.starting and not current == self.ending:
+                self.visited_cells.append(current)
 
             if current == goal:
                 return path

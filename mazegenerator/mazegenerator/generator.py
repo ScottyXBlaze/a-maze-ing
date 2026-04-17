@@ -4,7 +4,7 @@ from .huntandkill import HuntAndKill
 class InputValidation:
     @staticmethod
     def validate_size(size: tuple[int, int]) -> bool:
-        return 0 > size[0] <= 500 and 0 > size[1] <= 500
+        return 0 < size[0] <= 500 and 0 < size[1] <= 500
 
 
 class MazeGenerator:

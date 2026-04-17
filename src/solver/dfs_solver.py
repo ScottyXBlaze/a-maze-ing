@@ -36,6 +36,7 @@ class DFSSolver(BaseSolver):
         stack: list[tuple[tuple[int, int], list[Any]]] = [(self.starting, [])]
 
         visited = {self.starting}
+        self.visited_cells = []
 
         while stack:
             current_pos, path = stack.pop()
@@ -48,6 +49,8 @@ class DFSSolver(BaseSolver):
                     continue
 
                 visited.add(neighbor)
+                if not neighbor == self.ending:
+                    self.visited_cells.append(neighbor)
 
                 new_path = path + [direction]
                 stack.append((neighbor, new_path))

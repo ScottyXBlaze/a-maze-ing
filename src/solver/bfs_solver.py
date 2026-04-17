@@ -37,6 +37,7 @@ class BFSSolver(BaseSolver):
 
         queue: deque[tuple[int, int]] = deque([self.starting])
         visited: set[tuple[int, int]] = {self.starting}
+        self.visited_cells = []
         previous: dict[tuple[int, int], tuple[tuple[int, int], str]] = {}
 
         while queue:
@@ -49,6 +50,8 @@ class BFSSolver(BaseSolver):
                 if nxt in visited:
                     continue
                 visited.add(nxt)
+                if not nxt == self.ending:
+                    self.visited_cells.append(nxt)
                 previous[nxt] = (current, direction)
                 queue.append(nxt)
 

@@ -1,4 +1,3 @@
-from collections import deque
 from abc import abstractmethod, ABC
 
 
@@ -32,7 +31,7 @@ class BaseSolver(ABC):
         self.ending = ending
         self.height = len(maze)
         self.width = len(maze[0]) if maze else 0
-
+        self.visited_cells: list[tuple[int, int]] = []
 
     def _is_valid_pos(self, row: int, col: int) -> bool:
         """Verify if the coordinate is in the maze
@@ -115,3 +114,7 @@ class BaseSolver(ABC):
             list[str] | None: The path of the start to end path
         """
         return [""]
+
+    def get_visited_cells(self) -> list[tuple[int, int]]:
+        self.solve()
+        return self.visited_cells
