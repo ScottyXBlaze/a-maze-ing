@@ -19,7 +19,9 @@ class MazeGenerator:
         """
         input_validation = InputValidation()
         if not input_validation.validate_size(size):
-            raise ValueError("[Error] Invalid size for the maze")
+            raise ValueError(
+                "[Error] Invalid size for the maze (negative or too big)"
+            )
         self._width = size[0]
         self._height = size[1]
 

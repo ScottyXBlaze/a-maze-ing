@@ -41,5 +41,5 @@ class Parser:
         if not (cleaned.startswith("(") and cleaned.endswith(")")):
             x_str, y_str = cleaned.split(",")
         else:
-            x_str, y_str = cleaned[1:-1:1].split(",")
+            x_str, y_str = cleaned[1:-1].split(",")
         return int(x_str.strip()), int(y_str.strip())

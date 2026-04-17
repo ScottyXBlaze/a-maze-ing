@@ -64,13 +64,7 @@ class Main:
         self.cell_size = 19
 
         self.color_choices = self.get_colors()
-        self.old_color_choices = [
-            (rgba(236, 102, 102), rgba(137, 169, 238), rgba(255, 255, 255)),
-            (rgba(255, 111, 105), rgba(222, 248, 255), rgba(127, 229, 186)),
-            # (rgba(44, 43, 72), rgba(25, 41, 156), rgba(32, 43, 122)),
-            (rgba(107, 170, 117), rgba(203, 255, 77), rgba(179, 57, 81)),
-            (rgba(222, 165, 197), rgba(241, 136, 140), rgba(249, 209, 220)),
-        ]
+
         self.color_choice = random.choice(self.color_choices)
 
         self.showed_path = 0
@@ -243,7 +237,6 @@ class Main:
             print("Error: Missing config file argument.")
             print("Usage: python a_maze_ing.py <config_file>")
             sys.exit(1)
-            return None
         else:
             self.show_help()
             self.input_parsers = InputParser()
@@ -257,7 +250,7 @@ class Main:
             color (int): the color of the cell
         """
         pos: list[int] = [0, 0]
-        tmp_pos = (pos[0], pos[1])
+        tmp_pos: tuple[int, int] = (pos[0], pos[1])
         for row in maze:
             for colons in row:
                 self.draw(colons, tmp_pos, color)
@@ -294,8 +287,8 @@ class Main:
             path (str): the path you want to follow
             color (int): the color of the path
         """
-        x = self.config["ENTRY"][0] * self.cell_size
-        y = self.config["ENTRY"][1] * self.cell_size
+        x: int = self.config["ENTRY"][0] * self.cell_size
+        y: int = self.config["ENTRY"][1] * self.cell_size
         path_color: int = color
         line_thickness: int = 2
 
@@ -509,7 +502,7 @@ class Main:
     def toggle_visited_cell(self) -> None:
         self.showed_visited = not self.showed_visited
         print(
-            "Visited cell animation turned"
+            "Visited cell animation turned "
             + f"{"on" if self.showed_visited else "off"}!"
         )
 

@@ -4,7 +4,7 @@ PY = $(BIN)/python3
 PIP = $(BIN)/pip
 RM = rm -rf
 
-REQUIREMENT	= flake8 mypy
+REQUIREMENT	= flake8 mypy poetry
 
 C_RESET		= \033[0m
 C_GREEN		= \033[032m
