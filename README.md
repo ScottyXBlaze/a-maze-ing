@@ -29,7 +29,7 @@ The project includes a Makefile to simplify common tasks:
 ```bash
 make install
 ```
--	run: Execute the main script of the project.
+-	run: Execute the main script of the project based on config file
 ```bash
 make run
 ```
@@ -177,3 +177,7 @@ The project includes several advanced optional features that enhance user experi
 -	**Path Animation**: The solution path is visualized through animated rendering, allowing users to observe the maze-solving process in real-time. Animation behavior is controlled through interactive terminal instructions during execution.
 
 -	**Customizable Visualization**: The maze appearance can be customized through dynamic color adjustments, accessible via runtime commands displayed in the terminal during program execution.
+
+-	**Background & Color Harmony**: The background color is customized instead of using the default black. It was selected to ensure visual consistency with the rest of the application’s color palette. This was achieved through the use of XPM files, following the structure of the provided examples.
+
+-	**Pathfinding Visualization**: Users can observe the algorithm’s progression in real time by enabling visited cell animation, which displays all visited cells in the window before rendering the final path. This feature can be toggled via runtime commands shown in the terminal during program execution.
