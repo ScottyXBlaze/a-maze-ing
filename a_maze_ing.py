@@ -179,7 +179,7 @@ class Main:
         width: int = self.config["WIDTH"] * self.cell_size + 2
         height: int = self.config["HEIGHT"] * self.cell_size + 2
         (_, w, h) = self.m.mlx_get_screen_size(self.mlx_ptr)
-        while height > (h - 50) or width > (w - 50):
+        while height > (h - 250) or width > (w - 250):
             self.cell_size -= 1
             width = self.config["WIDTH"] * self.cell_size + 2
             height = self.config["HEIGHT"] * self.cell_size + 2

@@ -269,15 +269,14 @@ class HuntAndKill:
         walls = "NE"
         for wall in walls:
             tmp = (
-                self._dir_offsets.get(wall)[0] + pos[0],
-                self._dir_offsets.get(wall)[1] + pos[1],
+                self._dir_offsets.get(wall, (0, 0))[0] + pos[0],
+                self._dir_offsets.get(wall, (0, 0))[1] + pos[1],
             )
         for wall in self.check_walls(tmp):
             if wall not in "NE":
                 return False
         print(f"4 walls dispo in {pos} and need to be filled")
         return True
-
 
     def run(self) -> None:
         """Run the Hunt and Kill algorithm to solve the maze."""
@@ -299,6 +298,6 @@ class HuntAndKill:
                 int((self._width * self._height) * self._perfect_percent)
             ):
                 self._delete_random_walls()
-                self.avoid_3x3()
+            # self.avoid_3x3()
         for pos in self._forty_two_positions:
             self._maze[pos[0]][pos[1]] = "F"

@@ -160,11 +160,11 @@ class InputParser:
         Raises:
             ValueError: If any of the settings is invalid
         """
-        if not (0 < config["WIDTH"] <= 300):
+        if not (0 < config["WIDTH"] <= 200):
             raise ValueError(
                 f"Invalid config value for WIDTH: {config['WIDTH']}"
             )
-        if not (0 < config["HEIGHT"] <= 150):
+        if not (0 < config["HEIGHT"] <= 100):
             raise ValueError(
                 f"Invalid config value for HEIGHT: {config['HEIGHT']}"
             )
