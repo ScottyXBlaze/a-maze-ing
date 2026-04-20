@@ -11,7 +11,7 @@ Lost in a maze? A-Maze-ing generates and solves mazes from scratch and showcases
 This project provides:
 
 * A modular maze generator (Hunt-and-Kill).
-* Three pathfinders implementations: DFS, BFS and A* .
+ * Three pathfinders implementations: DFS, BFS and A* .
 * A small rendering layer (MLX-based) with optional animations and visual controls.
 
 ### How it works
@@ -77,15 +77,15 @@ All runtime configuration is read from the **configuration file** . Expected key
 
 ## maze generation algorithm selection:
 
-### ***`Hunt and kill:`*** 
+### ***Hunt and kill:*** 
 
 ### *Description:* 
 
 Hunt-and-Kill combines random walk (kill) with a periodic scan (hunt) to ensure all cells are visited. It produces a perfect maze (no loops, single path between cells) with low memory overhead.
 
-__`Hunt` stage:__ search for an unvisited cell that neighbors a visited cell.
+__Hunt stage:__ search for an unvisited cell that neighbors a visited cell.
 
-__`Kill` stage:__ perform a randomized walk from that cell until reaching a dead end, carving passages as you go.
+__Kill stage:__ perform a randomized walk from that cell until reaching a dead end, carving passages as you go.
 
 ### *Why this algorithm?* 
 
@@ -97,19 +97,20 @@ __`Kill` stage:__ perform a randomized walk from that cell until reaching a dead
 
 Most components are modular and reusable outside this project, just import the module (file) or the package (directory) you want to try:
 
-#### *src/parsers.py*:
- 
-Used to tranform string into boolean or tuple (position in 2D). 
+#### *src/parsers.py* :
 
-#### *src/solver/*:
+ 
+Used to transform string into boolean or tuple (position in 2D). 
+
+#### *src/solver/* :
 
 Used to create custom solver and have solver to solve maze independently from the mazegenerator. It need to be a 2D list of string (hexadecimal) to work.
 
-#### *src/image/\*.xpm*:
+#### *src/image/\*.xpm* :
 
 image with custom full color in a .xpm format (used to create the background).
 
-#### *mazegenerator/*:
+#### *mazegenerator/* :
 
 Used to generate the maze, more info above.
 
@@ -122,14 +123,14 @@ All team members contributed collaboratively to the design, development, and tes
  ***More precision? Ok, here they are:*** 
 
 ---
- **`tiana-an`** 
+ **tiana-an** 
 
 * Implemented rendering logic that decodes hex-encoded wall data.
 * Contributed to maze string generation and visual layout.
 * Implemented the 42 logo rendering at the maze center.
 
 ---
- **`nyramana`** 
+ **nyramana** 
 
 * Contributed to maze generation.
 * Implemented pathfinder algorithms and solver logic.
@@ -141,7 +142,7 @@ All team members contributed collaboratively to the design, development, and tes
 
 At the beginning of the project, we first studied how the MLX library works in order to handle rendering. We then experimented with drawing maze walls based on the bits of a hexadecimal value. This approach was later combined with a random generation process, and after several adjustments and refinements, it successfully worked. Finally, we added the 42 logo at the center of the maze.
 
-The pathfinding part was more challenging. We initially attempted to implement three algorithms (BFS, DFS, and A*) one after another, but early attempts were unsuccessful. After several iterations, we managed to successfully implement DFS, which helped us identify the key to the problem. Since we had already started working on the other algorithms, we continued refining them until they were completed successfully as well.
+The pathfinder part was more challenging. We initially attempted to implement three algorithms (BFS, DFS, and A*) one after another, but early attempts were unsuccessful. After several iterations, we managed to successfully implement DFS, which helped us identify the key to the problem. Since we had already started working on the other algorithms, we continued refining them until they were completed successfully as well.
 
 In the final stage, we focused on adding visual decorations to improve the overall appearance of the maze and error handling.
 
@@ -165,28 +166,31 @@ Peer learning was effectively applied throughout the project. Collaborating and 
 
 ## Advanced Features
 
-from what is said before, we implemented multiple pathfinding algorithms to explore different strategies for solving the maze:
+from what is said before, we implemented multiple pathfinder algorithms to explore different strategies for solving the maze:
 
 ---
-###	**BFS (Breadth-First Search)**:
+
+###	 **BFS (Breadth-First Search)** :
 
 BFS explores the maze in a systematic way, visiting all reachable neighboring cells step by step before moving further away from the starting point. Because it expands level by level, it always finds the shortest possible path in an unweighted maze. However, it can be slower and more memory-consuming since it stores many nodes during the search process.
 
 ---
 
-###	**DFS (Depth-First Search)**:
+###	 **DFS (Depth-First Search)** :
 
 DFS explores one possible path as deeply as possible before backtracking when it reaches a dead end. This makes it simpler and often faster in practice, but it does not guarantee the shortest path. The result depends heavily on the order in which directions are explored, which can lead to very different solutions for the same maze.
 
 ---
 
-###	**A-star**:
+###	 **A-star** :
 
 A* improves the search efficiency by using a heuristic to estimate the distance from the current position to the goal. It combines the actual cost from the start with this estimated cost to prioritize the most promising paths. This allows it to find an optimal solution like BFS, but usually with fewer explored nodes, making it faster in large mazes.  
 It is based on the following formula:  
+
 ```math
 f(n) = g(n) + h(n)
 ```
+
 where:  
  - g(n) is the cost from the start node to the current node  
  - h(n) is the heuristic estimation from the current node to the goal

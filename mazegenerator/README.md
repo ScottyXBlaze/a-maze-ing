@@ -1,52 +1,59 @@
- *This project has been created as part of the 42 curriculum by nyramana, tiana-an.* 
+*This project has been created as part of the 42 curriculum by nyramana, tiana-an.*
 
 # MazeGenerator:
 
 ## Description:
 
-MazeGenerator is a simple library that generate a maze from a given configuration. The maze is generated in a 2D grid with every cells represented as an hexadecimal integer.
+MazeGenerator is a simple library that generates a maze from a given configuration.
+The maze is represented as a 2D grid, where each cell is stored as an hexadecimal integer.
 
 ### Interpretation:
 
-| Direction | index (LSB) |
-|:-----------------|-------------:|
-|North|0|
-|East|1|
-|South|2|
-|West|3|
+| Direction | Bit index (LSB) |
+| --- | ---: |
+| North | 0 |
+| East | 1 |
+| South | 2 |
+| West | 3 |
 
- **The bit `1` means closed and the bit `0` means open.** 
+The bit `1` means the wall is closed, and the bit `0` means the wall is open.
 
 ### Example:
 
-* 16 (1111) has every direction closed
-* 0  (0000) has every direction open
-* 13 (1101) have a wall closed on east
-* 6  (0110) has a cell open at east and south and close in the other direction
+- `16` (`1111`) has every direction closed
+- `0` (`0000`) has every direction open
+- `13` (`1101`) has the east wall closed
+- `6` (`0110`) is open to the east and south, and closed in the other directions
 
 ### Algorithm:
 
-#### ! HUNT AND KILL !
+#### HUNT AND KILL
 
-The Hunt-and-Kill algorithm is an iterative, cell-based method used to generate perfect mazes (mazes with no loops and no inaccessible areas). It strikes a balance between the organic, winding paths of a Depth-First Search and the efficiency of more grid-based methods.
-The Algorithm: Step-by-Step
+The Hunt-and-Kill algorithm is an iterative, cell-based method used to generate perfect mazes.
+It balances the organic paths of depth-first search with the structure of grid-based methods.
 
-* **`Start`** : Choose an initial starting cell at random and mark it as Visited.
+#### Step by step
 
-* **`Kill Mode`** : Perform a random walk from the current cell. At each step, move to an adjacent Unvisited neighbor, carve a path (remove the wall), and mark the new cell as Visited. Repeat this until the current cell has no Unvisited neighbors.
+1. **Start**: Choose a random starting cell and mark it as visited.
+2. **Kill mode**: Perform a random walk from the current cell. At each step, move to an adjacent unvisited neighbor, carve a path by removing the wall, and mark the new cell as visited. Repeat until the current cell has no unvisited neighbors.
+3. **Hunt mode**: Scan the grid, usually from top-left to bottom-right, to find an unvisited cell adjacent to at least one visited cell. If found, carve a path to its visited neighbor, mark it as visited, and make it the current cell again.
+4. **Termination**: The algorithm ends when the hunt scan completes without finding any more unvisited cells.
 
-* **`Hunt Mode`** : Scan the grid usually from top-left to bottom-right to find an Unvisited cell that is adjacent to at least one Visited cell. If such a cell is found, carve a path between it and its visited neighbor, mark it as Visited, and make it the new "current cell." Return to Kill Mode.
+#### Imperfect maze
 
-* **`Termination`** : The algorithm finishes when the "Hunt" scan completes without finding any more unvisited cells.
+Creating an imperfect maze is simple. After generating a perfect maze with the Hunt-and-Kill method, a random cell is selected and one of its walls is removed.
 
-#### Umperfect maze!?:
-Creating an umperfect cell is really easy. After creating the perfect maze using the `hunt and kill` method, we just choose a random cell, pick a random wall and break it. It is made so that every maze can be redone by using the random method using seed and we can easily change the amount of cell we want to delete.
+This design makes it possible to reproduce the same maze with a seed and to control how many cells are altered.
 
 ## Instruction:
 
-First insall the `.whl` or `.tar.gz` file or copy the folder into your project. Then import the library `mazegenerator` and that's all you need to use all the generation and methods inside it. 
+1. Install the `.whl` or `.tar.gz` package, or copy the folder into your project.
+2. Import the `mazegenerator` library.
+3. Create a generator and use its methods to generate a maze.
 
- **Example:** 
+
+ - You can also use `pip install .`
+### Example:
 
 ```python
 from mazegenerator import Mazegenerator
@@ -65,20 +72,12 @@ for grid in maze:
 ### Available methods:
 
 ```python
-
-from mazegenerator import MazeGenerator
-
-generator = MazeGenerator((20, 20), perfect=True)
-
-# Generate a grid full of the caractere `F`
+# Generate a grid full of the character `F`
 _ = generator.generate_grid()
 
-# Return all the cells to form the 42 positions to the cells 
+# Return all the cells to form the 42 positions to the cells
 _ = generator.get_forty_two_positions()
 
-# Generates the maze
+# Generate the maze
 _ = generator.generate_maze(seed=42)
-
 ```
-
-## Ressources:
