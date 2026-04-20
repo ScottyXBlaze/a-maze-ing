@@ -131,8 +131,8 @@ class InputParser:
             tuple[tuple[int, int], ...]: The list of the position of the 42
             logo in the maze, empty if there is no 42 logo
         """
-        center_y = width // 2
-        center_x = height // 2
+        center_y: int = width // 2
+        center_x: int = height // 2
         positions: set[tuple[int, int]] = set()
         if width <= 8 or height <= 6:
             return tuple(positions)
@@ -188,20 +188,30 @@ class InputParser:
             )
 
         if config["WIDTH"] <= 8 or config["HEIGHT"] <= 6:
-            print("=== WARNING! ===")
+            print("      <<< Warning: >>>")
             print(
                 "The maze is too small to include the '42' pattern.",
                 "ENTRY and EXIT can be anywhere.",
+                sep="\n",
             )
+            print("------------------------------------")
         for pos in self.get_forty_two_positions(
             config["WIDTH"], config["HEIGHT"]
         ):
-            pos_xy = (pos[1], pos[0])
+            pos_xy: tuple[int, int] = (pos[1], pos[0])
             if pos_xy == config["ENTRY"] or pos_xy == config["EXIT"]:
                 raise ValueError(
                     f"Invalid config: ENTRY and EXIT cannot be at position \
     {pos_xy} reserved for '42'"
                 )
+        if config["OUTPUT_FILE"].strip() == "":
+            raise ValueError("Empty string with the output file")
+        if config["ALGO"] not in ["DFS", "BFS", "ASTAR", "AUTO"]:
+            print(f"Invalid config value for ALGO: {config['ALGO']}")
+            print("Using ASTAR...")
+            print("------------------------------------")
+
+            config["ALGO"] = "ASTAR"
 
     def is_complete_config(
         self, config: PartialMazeConfig
@@ -257,19 +267,24 @@ class InputParser:
                     try:
                         self.parse_line(line, config)
                     except ValueError as e:
+                        print("        <<< Error: >>>")
                         print(f"Error parsing line: {line.strip()}")
                         print(f"Reason: {e}")
+                        print("------------------------------------")
                         print("Using default value...")
                         return self.default_config
         except (FileNotFoundError, PermissionError) as e:
+            print("        <<< Error: >>>")
             print(f"Error loading the file: {e}")
             print("Using default value...")
+            print("------------------------------------")
             return self.default_config
 
         try:
             return self.check_missing(config)
         except ValueError as e:
-            print("Error validating config:", config)
+            print("        <<< Error: >>>")
             print(f"ERROR: {e}")
             print("Using default value...")
+            print("------------------------------------")
             return self.default_config

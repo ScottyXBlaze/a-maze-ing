@@ -70,7 +70,7 @@ class BaseSolver(ABC):
              that we want to check
 
         Returns:
-            list[tuple[str, tuple[int, int]]]: direciton and position of
+            list[tuple[str, tuple[int, int]]]: direction and position of
              the neighbors cells
         """
         row, col = position

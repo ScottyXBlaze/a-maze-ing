@@ -9,7 +9,7 @@ class DFSSolver(BaseSolver):
 
       It is not as good as other algorithm but it is
       easy to learn and understand and can easily solve
-      perfect maze and unperfect one (but not the most optimal
+      perfect maze and unperfected one (but not the most optimal
       path sadly)
 
     Args:

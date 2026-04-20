@@ -1,4 +1,4 @@
-"""Module that contain the Hunt And Kill stategy."""
+"""Module that contain the Hunt And Kill strategy."""
 
 from random import Random
 
@@ -21,7 +21,7 @@ class HuntAndKill:
         forty_two_positions: set[tuple[int, int]],
         seed: int | None = None,
         perfect: bool = True,
-    ):
+    ) -> None:
         """Initialize all the config for the maze Generator.
 
         Args:
@@ -168,27 +168,52 @@ class HuntAndKill:
 
     def _delete_random_walls(self) -> None:
         """Delete a random wall in the maze."""
-        available_wall: list[str] = []
-        pos: tuple[int, int] = (0, 0)
+        max_attempts: int = max(1, self._width * self._height * 2)
+        attempts = 0
 
-        while len(available_wall) < 2:
-            pos = (
-                self._rng.randint(0, self._height - 1),
-                self._rng.randint(0, self._width - 1),
-            )
-            available_wall = self.check_walls(pos)
+        while attempts < max_attempts:
+            attempts += 1
+            row: int = self._rng.randint(0, self._height - 1)
+            col: int = self._rng.randint(0, self._width - 1)
+            walls: list[str] = self.check_walls((row, col))
+            valid_walls: list[tuple[int, int]] = []
 
-        for wall in available_wall:
-            opposite_cell_pos = (
-                pos[0] + self._dir_offsets.get(wall, (0, 0))[0],
-                pos[1] + self._dir_offsets.get(wall, (0, 0))[1],
-            )
-            if not self._is_valid_pos(
-                opposite_cell_pos[0], opposite_cell_pos[1]
-            ):
-                continue
-            self._delete_wall_between(pos, opposite_cell_pos)
-            return
+            for wall in walls:
+                dx, dy = self._dir_offsets.get(wall, (0, 0))
+                opposite_cell_pos: tuple[int, int] = (row + dx, col + dy)
+                if not self._is_valid_pos(
+                    opposite_cell_pos[0], opposite_cell_pos[1]
+                ):
+                    continue
+                # Avoid breaking the special 42 area
+                if (
+                    self._maze[row][col] == "42"
+                    or self._maze[opposite_cell_pos[0]][opposite_cell_pos[1]]
+                    == "42"
+                ):
+                    continue
+                valid_walls.append(opposite_cell_pos)
+
+            if valid_walls:
+                opp: tuple[int, int] = self._rng.choice(valid_walls)
+                self._delete_wall_between((row, col), opp)
+                return
+
+        for r in range(self._height):
+            for c in range(self._width):
+                walls = self.check_walls((r, c))
+                for wall in walls:
+                    dx, dy = self._dir_offsets.get(wall, (0, 0))
+                    opp = (r + dx, c + dy)
+                    if not self._is_valid_pos(opp[0], opp[1]):
+                        continue
+                    if (
+                        self._maze[r][c] == "42"
+                        or self._maze[opp[0]][opp[1]] == "42"
+                    ):
+                        continue
+                    self._delete_wall_between((r, c), opp)
+                    return
 
     def check_directions_unvisited(self, pos: tuple[int, int]) -> list[str]:
         """Check every directions of a cell that are unvisited.
@@ -237,21 +262,21 @@ class HuntAndKill:
             new_pos = (pos[0] + dx, pos[1] + dy)
             self._delete_wall_between(pos, new_pos)
 
-    def avoid_3x3(self) -> None:
+    def _avoid_3x3(self) -> None:
         """Avoid 3x3 wall by adding a wall to the center."""
         no_walls: list[tuple[int, int]] = []
-        for row in range(self._width):
-            for col in range(self._height):
+        for row in range(self._height):
+            for col in range(self._width):
                 if self._maze[row][col] == "0":
                     no_walls.append((row, col))
 
         for no_wall in no_walls:
-            if self.is_open(no_wall):
+            if self._is_open(no_wall):
                 self._add_wall(no_wall, "N")
                 opposite = no_wall[0] - 1, no_wall[1]
                 self._add_wall(opposite, "S")
 
-    def is_open(self, pos: tuple[int, int]) -> bool:
+    def _is_open(self, pos: tuple[int, int]) -> bool:
         """Check if the position have a big open area.
 
         Args:
@@ -262,20 +287,19 @@ class HuntAndKill:
             bool: True if it can have the big 3x3 area
         """
         for direction, offset in self._dir_offsets.items():
-            tmp = pos[0] + offset[0], pos[1] + offset[1]
+            tmp: tuple[int, int] = pos[0] + offset[0], pos[1] + offset[1]
             for wall in self.check_walls(tmp):
-                if wall not in [direction]:
+                if wall not in {direction}:
                     return False
-        walls = "NE"
+        walls: set[str] = {"N", "E"}
         for wall in walls:
             tmp = (
                 self._dir_offsets.get(wall, (0, 0))[0] + pos[0],
                 self._dir_offsets.get(wall, (0, 0))[1] + pos[1],
             )
         for wall in self.check_walls(tmp):
-            if wall not in "NE":
+            if wall not in walls:
                 return False
-        print(f"4 walls dispo in {pos} and need to be filled")
         return True
 
     def run(self) -> None:
@@ -298,6 +322,6 @@ class HuntAndKill:
                 int((self._width * self._height) * self._perfect_percent)
             ):
                 self._delete_random_walls()
-            # self.avoid_3x3()
+            self._avoid_3x3()
         for pos in self._forty_two_positions:
             self._maze[pos[0]][pos[1]] = "F"

@@ -17,7 +17,7 @@ try:
 except ImportError as e:
     print(f"[Error] {e}")
     print(
-        "Make sure to have the 'mazegen' file in the root"
+        "Make sure to have the 'mazegenerator' file in the root"
         + " or install the package as is"
     )
     sys.exit(1)
@@ -62,7 +62,7 @@ class Main:
     """The main program."""
 
     def __init__(self) -> None:
-        """Every Initialisation starts here."""
+        """Every Initialization starts here."""
         self.m: Any = mlx.Mlx()
         self.config: InputParser.MazeConfig = self.get_input()
 
@@ -121,7 +121,7 @@ class Main:
              extension
 
         Returns:
-            ImgData: The Class that contain every proprety for the maze
+            ImgData: The Class that contain every property for the maze
         """
         background = ImgData()
         path: str = "src/image/" + name + ".xpm"
@@ -212,7 +212,7 @@ class Main:
         """Draw a cell on the window.
 
         Args:
-            nbr_str (str): the number in hexa to be printed
+            nbr_str (str): the number in hexadecimal to be printed
             pos (tuple[int, int]): the position of the cell
             color (int, optional): the color of the cell
         """
@@ -279,7 +279,28 @@ class Main:
         else:
             self.show_help()
             self.input_parsers = InputParser()
-            return self.input_parsers.load_config(sys.argv[1])
+            result: InputParser.MazeConfig = self.input_parsers.load_config(
+                sys.argv[1]
+            )
+            self.show_stats(result)
+            return result
+
+    def show_stats(self, config: InputParser.MazeConfig) -> None:
+        """Show statistics in the terminal.
+
+        Args:
+            config (InputParser.MazeConfig): The dictionary with the config
+        """
+        print("        <<< Statistics: >>>")
+        print(f"Size:        | {config['WIDTH']}x{config['HEIGHT']}")
+        print(f"Entry:       | {config['ENTRY']}")
+        print(f"Exit:        | {config['EXIT']}")
+        print(f"Animation:   | {config['ANIMATION']} by default")
+        print(f"SEED:        | {config["SEED"]} (First maze)")
+        print(f"Output file: | {config["OUTPUT_FILE"]}")
+        print(f"Algorithm:   | {config['ALGO']}")
+        print("------------------------------------")
+        print("        <<< Notification: >>>")
 
     def draw_cells(self, maze: list[list[str]], color: int) -> None:
         """Draw every cell on the window.
@@ -372,10 +393,10 @@ class Main:
 
     @staticmethod
     def get_colors() -> list[tuple[int, int, int, int, str]]:
-        """Generate a pallete with all the color and string to the .xpm file.
+        """Generate a palette with all the color and string to the .xpm file.
 
         Returns:
-            list[tuple[int, int, int, int, str]]: a list of pallete that has
+            list[tuple[int, int, int, int, str]]: a list of palette that has
              wall, logo, path, visited_cells and background
         """
         return [
@@ -546,14 +567,16 @@ class Main:
     def toggle_animation(self) -> None:
         """Toggle animation with on and off."""
         self.config["ANIMATION"] = not self.config["ANIMATION"]
-        print(f"Animation {"on" if self.config["ANIMATION"] else "off"}!")
+        print("[NOTIF] ")
+        print(f"Animation [{"on" if self.config["ANIMATION"] else "off"}]!")
 
     def toggle_visited_cell(self) -> None:
         """Toggle visited cell path."""
         self.showed_visited = not self.showed_visited
+        print("[NOTIF] ")
         print(
             "Visited cell animation turned "
-            + f"{"on" if self.showed_visited else "off"}!"
+            + f"[{"on" if self.showed_visited else "off"}]!"
         )
 
     def draw_visited_cells(self, color: int) -> None:

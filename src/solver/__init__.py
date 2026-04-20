@@ -5,4 +5,4 @@ from .astars_solver import AStarSolver
 from .dfs_solver import DFSSolver
 
 
-__all__ = ["BaseSolver", "BFSSolver", "AStarSolver", "DFSSolver"]
+__all__: list[str] = ["BaseSolver", "BFSSolver", "AStarSolver", "DFSSolver"]

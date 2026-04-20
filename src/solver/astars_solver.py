@@ -10,7 +10,7 @@ class AStarSolver(BaseSolver):
 
     is probably the most used algo to solve path efficiently. it gives the most
     optimal path without checking all the cells of the maze, it is faster than
-    BFS because of his pathfinding method and can be easily implemented
+    BFS because of his pathfinders method and can be easily implemented
     with some easy math
 
     Args:
@@ -18,10 +18,10 @@ class AStarSolver(BaseSolver):
     """
 
     def heuristic(self, pos: Tuple[int, int]) -> int:
-        """Calculate the distance of the pos-end with the Manhatan distance.
+        """Calculate the distance of the pos-end with the Manhattan distance.
 
         Args:
-            pos (Tuple[int, int]): the postion to do the math
+            pos (Tuple[int, int]): the position to do the math
 
         Returns:
             int: the distance between the pos and the ending
@@ -80,10 +80,10 @@ class AStarSolver(BaseSolver):
         return None
 
     def solve_as_string(self) -> str:
-        """Solve the maze and transorm the path into a string.
+        """Solve the maze and transform the path into a string.
 
         Returns:
-            str: the formated string
+            str: the formatted string
         """
         path = self.solve()
         if path is None:

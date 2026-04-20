@@ -3,7 +3,7 @@
 from .input_validation import InputParser
 from .solver import DFSSolver, BFSSolver, AStarSolver, BaseSolver
 
-__all__ = [
+__all__: list[str] = [
     "InputParser",
     "DFSSolver",
     "BFSSolver",
