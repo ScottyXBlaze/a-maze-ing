@@ -1,18 +1,23 @@
+"""Module that contains the class that load every config for the program."""
+
 from pathlib import Path
 from typing import TypedDict, TypeGuard
 from .parsers import Parser
 
 
 class InputParser:
-    """Basic Input parsers for the maze generator, it is used to parse the
-    config file and check if all the config are valid, it also contains
-    some useful function to check edge cases and to get the position of the
-    '42' pattern in the maze
+    """Basic Input parsers for the maze generator.
+
+    it is used to parse the config file and check if all the config are valid,
+    it also contains some useful function to check edge cases and to get the
+    position of the '42' pattern in the maze
 
     Raises:
         ValueError: If the config file is invalid or if there is a missing key
     """
+
     class PartialMazeConfig(TypedDict, total=False):
+        """Partial maze config for the maze."""
 
         WIDTH: int
         HEIGHT: int
@@ -25,8 +30,7 @@ class InputParser:
         ALGO: str
 
     class MazeConfig(TypedDict):
-        """General config type hint
-        """
+        """General config type hint."""
 
         WIDTH: int
         HEIGHT: int
@@ -39,9 +43,7 @@ class InputParser:
         ALGO: str
 
     def __init__(self) -> None:
-        """Everything start here
-        """
-
+        """Everything start here."""
         self.parsers = Parser()
 
         self.required_keys = {
@@ -69,12 +71,12 @@ class InputParser:
         }
 
     def set_algo(self, algo_name: str) -> None:
-        """Set the algorithm to use for solving the maze"""
+        """Set the algorithm to use for solving the maze."""
         if algo_name.upper() in {"DFS", "BFS", "ASTAR", "AUTO"}:
             self.default_config["ALGO"] = algo_name.upper()
 
     def parse_line(self, line: str, config: PartialMazeConfig) -> None:
-        """Check each line and convert them with the available parsers
+        """Check each line and convert them with the available parsers.
 
         Args:
             line (str): The line of the key-value to parse
@@ -119,7 +121,7 @@ class InputParser:
     def get_forty_two_positions(
         width: int, height: int
     ) -> tuple[tuple[int, int], ...]:
-        """Get all the position of the 42 logo in the maze if there is one
+        """Get all the position of the 42 logo in the maze if there is one.
 
         Args:
             width (int): the width of the maze
@@ -150,7 +152,7 @@ class InputParser:
         return tuple(positions)
 
     def validate_config(self, config: MazeConfig) -> None:
-        """Validate every setting in the config
+        """Validate every setting in the config.
 
         Args:
             config (MazeConfig): The dict that has all the settings
@@ -158,41 +160,42 @@ class InputParser:
         Raises:
             ValueError: If any of the settings is invalid
         """
-        if not (0 < config["WIDTH"] <= 100):
+        if not (0 < config["WIDTH"] <= 300):
             raise ValueError(
                 f"Invalid config value for WIDTH: {config['WIDTH']}"
-                )
-        if not (0 < config["HEIGHT"] <= 50):
+            )
+        if not (0 < config["HEIGHT"] <= 150):
             raise ValueError(
                 f"Invalid config value for HEIGHT: {config['HEIGHT']}"
-                )
+            )
         if not (
             0 <= config["ENTRY"][0] < config["WIDTH"]
             and 0 <= config["ENTRY"][1] < config["HEIGHT"]
         ):
             raise ValueError(
                 f"Invalid config value for ENTRY: {config['ENTRY']}"
-                )
+            )
         if not (
             0 <= config["EXIT"][0] < config["WIDTH"]
             and 0 <= config["EXIT"][1] < config["HEIGHT"]
         ):
             raise ValueError(
                 f"Invalid config value for EXIT: {config['EXIT']}"
-                )
+            )
         if config["ENTRY"] == config["EXIT"]:
             raise ValueError(
                 "Invalid config: ENTRY and EXIT cannot be the same"
-                )
+            )
 
         if config["WIDTH"] <= 8 or config["HEIGHT"] <= 6:
             print("=== WARNING! ===")
             print(
                 "The maze is too small to include the '42' pattern.",
-                "ENTRY and EXIT can be anywhere."
-                )
+                "ENTRY and EXIT can be anywhere.",
+            )
         for pos in self.get_forty_two_positions(
-                config["WIDTH"], config["HEIGHT"]):
+            config["WIDTH"], config["HEIGHT"]
+        ):
             pos_xy = (pos[1], pos[0])
             if pos_xy == config["ENTRY"] or pos_xy == config["EXIT"]:
                 raise ValueError(
@@ -201,9 +204,9 @@ class InputParser:
                 )
 
     def is_complete_config(
-            self, config: PartialMazeConfig
-            ) -> TypeGuard[MazeConfig]:
-        """Check if every config is in the dictionary
+        self, config: PartialMazeConfig
+    ) -> TypeGuard[MazeConfig]:
+        """Check if every config is in the dictionary.
 
         Args:
             config (PartialMazeConfig): The dictionary of the config
@@ -215,7 +218,7 @@ class InputParser:
         return all(key in config for key in self.required_keys)
 
     def check_missing(self, config: PartialMazeConfig) -> MazeConfig:
-        """Check if all the config are in the dictionary
+        """Check if all the config are in the dictionary.
 
         Args:
             config (PartialMazeConfig): The dictionary of the config
@@ -237,7 +240,7 @@ class InputParser:
         return config
 
     def load_config(self, path: str) -> MazeConfig:
-        """Load the configuration in the path
+        """Load the configuration in the path.
 
         Args:
             path (str): The path of the file we want to load the config from
@@ -248,16 +251,21 @@ class InputParser:
         """
         config_path = Path(path)
         config: InputParser.PartialMazeConfig = {}
+        try:
+            with config_path.open("r") as file:
+                for line in file:
+                    try:
+                        self.parse_line(line, config)
+                    except ValueError as e:
+                        print(f"Error parsing line: {line.strip()}")
+                        print(f"Reason: {e}")
+                        print("Using default value...")
+                        return self.default_config
+        except (FileNotFoundError, PermissionError) as e:
+            print(f"Error loading the file: {e}")
+            print("Using default value...")
+            return self.default_config
 
-        with config_path.open("r") as file:
-            for line in file:
-                try:
-                    self.parse_line(line, config)
-                except ValueError as e:
-                    print(f"Error parsing line: {line.strip()}")
-                    print(f"Reason: {e}")
-                    print("Using default value...")
-                    return self.default_config
         try:
             return self.check_missing(config)
         except ValueError as e:
