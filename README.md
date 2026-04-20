@@ -2,7 +2,7 @@
 
 # A-Maze-ing
 
-> The amazing world of maze!
+> "A labyrinth is not a place to be lost, but a path to be found"
 
 ## Description:
 
@@ -11,7 +11,7 @@ Lost in a maze? A-Maze-ing generates and solves mazes from scratch and showcases
 This project provides:
 
 * A modular maze generator (Hunt-and-Kill).
- * Three pathfinders implementations: DFS, BFS and A* .
+* Three pathfinders implementations: DFS, BFS and A* .
 * A small rendering layer (MLX-based) with optional animations and visual controls.
 
 ### How it works
@@ -42,10 +42,10 @@ Common targets are:
 You can also run the program directly after installing dependencies:
 
 ```bash
-python3 a_maze_ing.py config.txt
+python3 a_maze_ing.py config.conf
 ```
 
-Replace `config.txt` with another configuration file if desired.
+Replace `config.conf` with another configuration file if desired.
 
 ## Resources:
 
@@ -57,7 +57,7 @@ Helpful resources used while implementing algorithms:
 
 > ***AI usage:*** 
 
-AI tools assisted with conceptual explanations only. All code and design decisions were implemented by the authors.
+AI tools assisted with conceptual explanations only. All code and design decisions were implemented by us.
 
 ## File configuration:
 
@@ -65,27 +65,27 @@ All runtime configuration is read from the **configuration file** . Expected key
 
 | Name | Type | Example | Valid values |
 |:-----|:-----:|:-------:|:------------:|
-| WIDTH | int | 20 | 0–100 |
-| HEIGHT | int | 20 | 0–50 |
+| WIDTH | int | 20 | 1–200 |
+| HEIGHT | int | 20 | 1–100 |
 | ENTRY | int, int | 0, 0 | 0–(WIDTH-1), 0–(HEIGHT-1) |
 | EXIT | int, int | 19, 19 | 0–(WIDTH-1), 0–(HEIGHT-1) |
 | OUTPUT_FILE | str | maze_output.txt | (path or filename) |
 | PERFECT | bool | True | True/False (also accepts 1/0, y/n, yes/no) |
-| SEED | int | 42 | 0 for random, or any integer |
+| SEED | int | 42 | any integer |
 | ANIMATION | bool | True | True/False (1/0, y/n) |
 | ALGO | str | AUTO | DFS, BFS, ASTAR or AUTO |
 
 ## maze generation algorithm selection:
 
-### *** `Hunt and kill:` *** 
+### ***`Hunt and kill:`*** 
 
 ### *Description:* 
 
 Hunt-and-Kill combines random walk (kill) with a periodic scan (hunt) to ensure all cells are visited. It produces a perfect maze (no loops, single path between cells) with low memory overhead.
 
-__ `Hunt` stage:__ search for an unvisited cell that neighbors a visited cell.
+__`Hunt` stage:__ search for an unvisited cell that neighbors a visited cell.
 
-__ `Kill` stage:__ perform a randomized walk from that cell until reaching a dead end, carving passages as you go.
+__`Kill` stage:__ perform a randomized walk from that cell until reaching a dead end, carving passages as you go.
 
 ### *Why this algorithm?* 
 
@@ -95,31 +95,41 @@ __ `Kill` stage:__ perform a randomized walk from that cell until reaching a dea
 
 ## Reusability:
 
-Most components are modular and reusable outside this project:
+Most components are modular and reusable outside this project, just import the module (file) or the package (directory) you want to try:
 
-* The generator is independent of rendering and can be reused to produce grid mazes.
-* Grid and neighbor utilities are generic and applicable to other grid-based problems.
-* Solver implementations are separated and can be used standalone with any maze representation matching the expected API.
+#### *src/parsers.py*:
+ 
+Used to tranform string into boolean or tuple (position in 2D). 
 
-Only `a_maze_ing.py` and `input_validation.py` contain application-specific input handling.
+#### *src/solver/*:
+
+Used to create custom solver and have solver to solve maze independently from the mazegenerator. It need to be a 2D list of string (hexadecimal) to work.
+
+#### *src/image/\*.xpm*:
+
+image with custom full color in a .xpm format (used to create the background).
+
+#### *mazegenerator/*:
+
+Used to generate the maze, more info above.
 
 ## Team and project management:
 
 ### The roles of each team member:
 
-All contributors collaborated across design, implementation and testing.
+All team members contributed collaboratively to the design, development, and testing of the project. Responsibilities were shared without strict role separation, allowing for continuous peer review and collective decision-making throughout the implementation process.
 
  ***More precision? Ok, here they are:*** 
 
 ---
- ** `tiana-an` ** 
+ **`tiana-an`** 
 
 * Implemented rendering logic that decodes hex-encoded wall data.
 * Contributed to maze string generation and visual layout.
 * Implemented the 42 logo rendering at the maze center.
 
 ---
- ** `nyramana` ** 
+ **`nyramana`** 
 
 * Contributed to maze generation.
 * Implemented pathfinder algorithms and solver logic.
@@ -129,21 +139,59 @@ All contributors collaborated across design, implementation and testing.
 
 ### Anticipated planning and evolution
 
-Initial work focused on understanding MLX rendering and encoding walls using hex strings. After stabilizing generation, the team implemented and iterated on solvers (BFS, DFS, A*), followed by visual improvements and animations.
+At the beginning of the project, we first studied how the MLX library works in order to handle rendering. We then experimented with drawing maze walls based on the bits of a hexadecimal value. This approach was later combined with a random generation process, and after several adjustments and refinements, it successfully worked. Finally, we added the 42 logo at the center of the maze.
 
-## Specific tools used:
+The pathfinding part was more challenging. We initially attempted to implement three algorithms (BFS, DFS, and A*) one after another, but early attempts were unsuccessful. After several iterations, we managed to successfully implement DFS, which helped us identify the key to the problem. Since we had already started working on the other algorithms, we continued refining them until they were completed successfully as well.
+
+In the final stage, we focused on adding visual decorations to improve the overall appearance of the maze and error handling.
+
+### What worked well and what could be improved?:
+
+#### What Worked Well
+
+Peer learning was effectively applied throughout the project. Collaborating and sharing knowledge helped us progress efficiently, especially when building the core features.
+
+#### What Could Be Improved
+
+-	Task management could have been better organized. At times, the lack of clear task distribution slowed down overall progress.  
+-	Some parts of the codebase grew too large (e.g., files exceeding 300 lines), indicating that code structure and modularization can be improved.  
+-	In the future, dividing work more clearly and allowing team members to focus on specific components could significantly increase productivity.  
+-	Time management is another area for improvement, as better planning would help avoid last-minute pressure and uneven workload distribution
+
+### Specific tools used:
 
 * MLX (provided in the project) for rendering.
 * Standard Python tooling: flake8, mypy, and pip for dependency management.
 
 ## Advanced Features
 
-Implemented pathfinder options and visualization features:
+from what is said before, we implemented multiple pathfinding algorithms to explore different strategies for solving the maze:
 
-* **BFS** — finds shortest path in unweighted mazes, explores breadth-first.
-* **DFS** — simple depth-first search, useful for exploration behavior but not guaranteed shortest.
-* **A*** — heuristic-guided search combining actual cost and estimated cost: $f(n)=g(n)+h(n)$ where $g$ is the path cost and $h$ is the heuristic estimate.
+---
+###	**BFS (Breadth-First Search)**:
 
+BFS explores the maze in a systematic way, visiting all reachable neighboring cells step by step before moving further away from the starting point. Because it expands level by level, it always finds the shortest possible path in an unweighted maze. However, it can be slower and more memory-consuming since it stores many nodes during the search process.
+
+---
+
+###	**DFS (Depth-First Search)**:
+
+DFS explores one possible path as deeply as possible before backtracking when it reaches a dead end. This makes it simpler and often faster in practice, but it does not guarantee the shortest path. The result depends heavily on the order in which directions are explored, which can lead to very different solutions for the same maze.
+
+---
+
+###	**A-star**:
+
+A* improves the search efficiency by using a heuristic to estimate the distance from the current position to the goal. It combines the actual cost from the start with this estimated cost to prioritize the most promising paths. This allows it to find an optimal solution like BFS, but usually with fewer explored nodes, making it faster in large mazes.  
+It is based on the following formula:  
+```math
+f(n) = g(n) + h(n)
+```
+where:  
+ - g(n) is the cost from the start node to the current node  
+ - h(n) is the heuristic estimation from the current node to the goal
+
+This approach allows A* to find an optimal path like BFS, while exploring fewer nodes and improving performance in large mazes.
  ***Runtime Help / Usage Information:*** 
 
 At runtime the program prints interactive instructions and shortcuts to control visualization, animation and color options.
