@@ -26,7 +26,7 @@ For pathfinders we implemented three algorithms:
 * Breadth-First Search (BFS) — level-by-level exploration (finds shortest path in unweighted grids).
  * A* (A-star) — heuristic-guided search (balances distance traveled and estimated distance to goal).
 
-## Instruction:
+## Instructions:
 
 ### Makefile
 
@@ -98,13 +98,8 @@ __Kill stage:__ perform a randomized walk from that cell until reaching a dead e
 Most components are modular and reusable outside this project, just import the module (file) or the package (directory) you want to try:
 
 #### *src/parsers.py* :
-
  
 Used to transform string into boolean or tuple (position in 2D). 
-
-#### *src/solver/* :
-
-Used to create custom solver and have solver to solve maze independently from the mazegenerator. It need to be a 2D list of string (hexadecimal) to work.
 
 #### *src/image/\*.xpm* :
 
@@ -112,7 +107,7 @@ image with custom full color in a .xpm format (used to create the background).
 
 #### *mazegenerator/* :
 
-Used to generate the maze, more info above.
+Used to generate the maze, more info above. It is also used to create custom solver and have solver to solve maze independently from the mazegenerator. It need to be a 2D list of string (hexadecimal) to work.
 
 ## Team and project management:
 
@@ -163,6 +158,13 @@ Peer learning was effectively applied throughout the project. Collaborating and 
 
 * MLX (provided in the project) for rendering.
 * Standard Python tooling: flake8, mypy, and pip for dependency management.
+
+### Installation from source:
+
+To generate the `.whl` and/or `.tar.gz` file from source. We have 2 solutions:
+
+* Type `python3 -m build` in the directory that have the `pyproject.toml`
+* Type `poetry build` in the directory that have the `pyproject.toml`
 
 ## Advanced Features
 

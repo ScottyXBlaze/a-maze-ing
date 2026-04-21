@@ -1,5 +1,5 @@
 [tool.poetry]
-name = "mazegenerator"
+name = "mazegen"
 version = "0.1.0"
 description = "A simple maze generator"
 authors = ["nyramana <nyramana@student.42antananarivo.mg>", "tiana-an <tiana-an@student.42antananarivo.mg>"]

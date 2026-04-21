@@ -84,3 +84,38 @@ _ = generator.generate_maze(seed=42)
 # Return the last generated maze
 _ = generator.get_maze()
 ```
+
+### Solver:
+
+####	 **BFS (Breadth-First Search)** :
+
+BFS explores the maze in a systematic way, visiting all reachable neighboring cells step by step before moving further away from the starting point. Because it expands level by level, it always finds the shortest possible path in an unweighted maze. However, it can be slower and more memory-consuming since it stores many nodes during the search process.
+
+```python
+from mazegenerator import BFSSolver
+
+solver = BFSSolver()
+
+```
+---
+
+####	 **DFS (Depth-First Search)** :
+
+DFS explores one possible path as deeply as possible before backtracking when it reaches a dead end. This makes it simpler and often faster in practice, but it does not guarantee the shortest path. The result depends heavily on the order in which directions are explored, which can lead to very different solutions for the same maze.
+
+---
+
+####	 **A-star** :
+
+A* improves the search efficiency by using a heuristic to estimate the distance from the current position to the goal. It combines the actual cost from the start with this estimated cost to prioritize the most promising paths. This allows it to find an optimal solution like BFS, but usually with fewer explored nodes, making it faster in large mazes.  
+It is based on the following formula:  
+
+```math
+f(n) = g(n) + h(n)
+```
+
+where:  
+ - g(n) is the cost from the start node to the current node  
+ - h(n) is the heuristic estimation from the current node to the goal
+
+This approach allows A* to find an optimal path like BFS, while exploring fewer nodes and improving performance in large mazes.

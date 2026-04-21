@@ -1,6 +1,6 @@
 """Package that contain the class for the maze generator."""
 
-from .mazegenerator import (
+from .mazegen import (
     MazeGenerator,
     DFSSolver,
     BFSSolver,

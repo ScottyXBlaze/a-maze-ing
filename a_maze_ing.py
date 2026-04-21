@@ -13,7 +13,7 @@ except ImportError as e:
     sys.exit(1)
 
 try:
-    from mazegenerator import (
+    from mazegen import (
         MazeGenerator,
         DFSSolver,
         BFSSolver,
