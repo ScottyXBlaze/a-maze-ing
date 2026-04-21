@@ -13,7 +13,13 @@ except ImportError as e:
     sys.exit(1)
 
 try:
-    from mazegenerator import MazeGenerator
+    from mazegenerator import (
+        MazeGenerator,
+        DFSSolver,
+        BFSSolver,
+        AStarSolver,
+        BaseSolver,
+    )
 except ImportError as e:
     print(f"[Error] {e}")
     print(
@@ -23,7 +29,7 @@ except ImportError as e:
     sys.exit(1)
 
 try:
-    from src import InputParser, DFSSolver, BFSSolver, AStarSolver, BaseSolver
+    from src import InputParser
 except ImportError as e:
     print(f"[Error] importing utils from 'src/': {e}")
     sys.exit(1)
@@ -426,8 +432,8 @@ class Main:
                 rgba(224, 224, 226),
                 rgba(142, 227, 245),
                 rgba(112, 202, 209, 75),
-                "icy_blue"
-            )
+                "icy_blue",
+            ),
         ]
 
     def draw_thick_segment(

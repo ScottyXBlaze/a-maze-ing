@@ -80,4 +80,7 @@ _ = generator.get_forty_two_positions()
 
 # Generate the maze
 _ = generator.generate_maze(seed=42)
+
+# Return the last generated maze
+_ = generator.get_maze()
 ```

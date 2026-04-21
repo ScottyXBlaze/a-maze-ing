@@ -26,7 +26,7 @@ class AStarSolver(BaseSolver):
         Returns:
             int: the distance between the pos and the ending
         """
-        return abs(pos[0] - self.ending[0]) + abs(pos[1] - self.ending[1])
+        return abs(pos[0] - self._ending[0]) + abs(pos[1] - self._ending[1])
 
     def solve(self) -> Optional[List[str]]:
         """Solve the entire maze.
@@ -40,15 +40,15 @@ class AStarSolver(BaseSolver):
             Optional[List[str]]: the path in a list or None if no path was
             found
         """
-        start = self.starting
-        goal = self.ending
+        start = self._starting
+        goal = self._ending
 
         open_set: list[tuple[int, int, tuple[int, int], list[str]]] = []
 
         heapq.heappush(open_set, (0 + self.heuristic(start), 0, start, []))
 
         visited = set()
-        self.visited_cells = []
+        self._visited_cells = []
 
         while open_set:
             _, cost_so_far, current, path = heapq.heappop(open_set)
@@ -57,8 +57,8 @@ class AStarSolver(BaseSolver):
                 continue
 
             visited.add(current)
-            if not current == self.starting and not current == self.ending:
-                self.visited_cells.append(current)
+            if not current == self._starting and not current == self._ending:
+                self._visited_cells.append(current)
 
             if current == goal:
                 return path

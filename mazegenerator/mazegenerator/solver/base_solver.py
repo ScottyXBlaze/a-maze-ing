@@ -19,21 +19,21 @@ class BaseSolver(ABC):
             starting (tuple[int, int]): The starting position
             ending (tuple[int, int]): The ending position
         """
-        self.dir_to_bit = {"N": 0, "E": 1, "S": 2, "W": 3}
-        self.dir_to_offset = {
+        self._dir_to_bit = {"N": 0, "E": 1, "S": 2, "W": 3}
+        self._dir_to_offset = {
             "N": (-1, 0),
             "E": (0, 1),
             "S": (1, 0),
             "W": (0, -1),
         }
-        self.direction_order = ("N", "E", "S", "W")
+        self._direction_order = ("N", "E", "S", "W")
 
-        self.maze = maze
-        self.starting = starting
-        self.ending = ending
-        self.height = len(maze)
-        self.width = len(maze[0]) if maze else 0
-        self.visited_cells: list[tuple[int, int]] = []
+        self._maze = maze
+        self._starting = starting
+        self._ending = ending
+        self._height = len(maze)
+        self._width = len(maze[0]) if maze else 0
+        self._visited_cells: list[tuple[int, int]] = []
         self._visited_cached: bool = False
 
     def _is_valid_pos(self, row: int, col: int) -> bool:
@@ -46,7 +46,7 @@ class BaseSolver(ABC):
         Returns:
             bool: True if it's in the maze else false
         """
-        return 0 <= row < self.height and 0 <= col < self.width
+        return 0 <= row < self._height and 0 <= col < self._width
 
     def _cell_value(self, row: int, col: int) -> int:
         """Give the value of a point in the maze.
@@ -58,7 +58,7 @@ class BaseSolver(ABC):
         Returns:
             int: the value of the as integer of base 16
         """
-        return int(self.maze[row][col], 16)
+        return int(self._maze[row][col], 16)
 
     def neighbors(
         self, position: tuple[int, int]
@@ -77,13 +77,13 @@ class BaseSolver(ABC):
         cell: int = self._cell_value(row, col)
         result: list[tuple[str, tuple[int, int]]] = []
 
-        for direction in self.direction_order:
-            bit_index: int = self.dir_to_bit[direction]
+        for direction in self._direction_order:
+            bit_index: int = self._dir_to_bit[direction]
             has_wall: bool = ((cell >> bit_index) & 1) == 1
             if has_wall:
                 continue
 
-            dr, dc = self.dir_to_offset[direction]
+            dr, dc = self._dir_to_offset[direction]
             new_row, new_col = row + dr, col + dc
             if self._is_valid_pos(new_row, new_col):
                 result.append((direction, (new_row, new_col)))
@@ -96,10 +96,10 @@ class BaseSolver(ABC):
         Args:
             maze (list[list[str]]): The new maze
         """
-        self.maze = maze
-        self.height = len(maze)
-        self.width = len(maze[0]) if maze else 0
-        self.visited_cells = []
+        self._maze = maze
+        self._height = len(maze)
+        self._width = len(maze[0]) if maze else 0
+        self._visited_cells = []
         self._visited_cached = False
 
     @abstractmethod
@@ -129,4 +129,4 @@ class BaseSolver(ABC):
         if not self._visited_cached:
             self.solve()
             self._visited_cached = True
-        return self.visited_cells
+        return self._visited_cells

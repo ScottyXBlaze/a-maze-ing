@@ -4,7 +4,7 @@ PY = $(BIN)/python3
 PIP = $(BIN)/pip
 RM = rm -rf
 
-REQUIREMENT	= flake8 mypy poetry flake8-docstrings
+REQUIREMENTS = requirements.txt
 
 C_RESET		= \033[0m
 C_GREEN		= \033[032m
@@ -17,8 +17,7 @@ ${VENV}:
 		echo "$(C_BLUE)Creating virtual environment...$(C_RESET)"; \
 		python3 -m venv ${VENV}; \
 		$(PIP) install --upgrade pip; \
-		$(PIP) install lib/mlx-2.2-py3-none-any.whl; \
-		$(PIP) install ${REQUIREMENT}; \
+		$(PIP) install -r ${REQUIREMENTS}; \
 		echo "${C_MAGENTA}Project dependencies installed${C_RESET}"; \
 	fi
 
@@ -36,6 +35,7 @@ clean:
 	@${RM} .mypy_cache
 	@${RM} */__pycache__
 	@${RM} */*/__pycache__
+	@${RM} */*/*/__pycache__
 	@echo "${C_GREEN}Our project environment is clean${C_RESET}"
 
 lint: ${VENV}

@@ -29,24 +29,24 @@ class DFSSolver(BaseSolver):
             found
         """
         if (
-            not self.maze
-            or not self._is_valid_pos(*self.starting)
-            or not self._is_valid_pos(*self.ending)
+            not self._maze
+            or not self._is_valid_pos(*self._starting)
+            or not self._is_valid_pos(*self._ending)
         ):
             return None
 
-        if self.starting == self.ending:
+        if self._starting == self._ending:
             return []
 
-        stack: list[tuple[tuple[int, int], list[Any]]] = [(self.starting, [])]
+        stack: list[tuple[tuple[int, int], list[Any]]] = [(self._starting, [])]
 
-        visited = {self.starting}
-        self.visited_cells = []
+        visited = {self._starting}
+        self._visited_cells = []
 
         while stack:
             current_pos, path = stack.pop()
 
-            if current_pos == self.ending:
+            if current_pos == self._ending:
                 return path
 
             for direction, neighbor in self.neighbors(current_pos):
@@ -54,8 +54,8 @@ class DFSSolver(BaseSolver):
                     continue
 
                 visited.add(neighbor)
-                if not neighbor == self.ending:
-                    self.visited_cells.append(neighbor)
+                if not neighbor == self._ending:
+                    self._visited_cells.append(neighbor)
 
                 new_path = path + [direction]
                 stack.append((neighbor, new_path))

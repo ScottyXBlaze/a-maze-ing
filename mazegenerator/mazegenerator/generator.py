@@ -116,3 +116,11 @@ class MazeGenerator:
         for pos in self.get_forty_two_positions():
             self._maze[pos[0]][pos[1]] = "F"
         return self._maze
+
+    def get_maze(self) -> list[list[str]]:
+        """Return the last generated maze.
+
+        Returns:
+            list[list[str]]: The 2D list of the maze
+        """
+        return self._maze

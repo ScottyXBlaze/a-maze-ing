@@ -1,0 +1,5 @@
+flake8==7.3.0
+flake8-docstrings==1.7.0
+lib/mlx-2.2-py3-none-any.whl
+mypy==1.20.1
+poetry==2.3.4

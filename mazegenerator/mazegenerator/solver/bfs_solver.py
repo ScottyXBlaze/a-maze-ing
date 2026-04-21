@@ -30,41 +30,41 @@ class BFSSolver(BaseSolver):
              reached
         """
         if (
-            not self.maze
-            or not self._is_valid_pos(*self.starting)
-            or not self._is_valid_pos(*self.ending)
+            not self._maze
+            or not self._is_valid_pos(*self._starting)
+            or not self._is_valid_pos(*self._ending)
         ):
             return None
 
-        if self.starting == self.ending:
+        if self._starting == self._ending:
             return []
 
-        queue: deque[tuple[int, int]] = deque([self.starting])
-        visited: set[tuple[int, int]] = {self.starting}
-        self.visited_cells = []
+        queue: deque[tuple[int, int]] = deque([self._starting])
+        visited: set[tuple[int, int]] = {self._starting}
+        self._visited_cells = []
         previous: dict[tuple[int, int], tuple[tuple[int, int], str]] = {}
 
         while queue:
             current: tuple[int, int] = queue.popleft()
 
-            if current == self.ending:
+            if current == self._ending:
                 break
 
             for direction, nxt in self.neighbors(current):
                 if nxt in visited:
                     continue
                 visited.add(nxt)
-                if not nxt == self.ending:
-                    self.visited_cells.append(nxt)
+                if not nxt == self._ending:
+                    self._visited_cells.append(nxt)
                 previous[nxt] = (current, direction)
                 queue.append(nxt)
 
-        if self.ending not in visited:
+        if self._ending not in visited:
             return None
 
         directions: list[str] = []
-        cursor: tuple[int, int] = self.ending
-        while cursor != self.starting:
+        cursor: tuple[int, int] = self._ending
+        while cursor != self._starting:
             parent, direction = previous[cursor]
             directions.append(direction)
             cursor = parent
