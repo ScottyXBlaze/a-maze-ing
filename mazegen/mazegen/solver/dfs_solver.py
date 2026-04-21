@@ -54,7 +54,7 @@ class DFSSolver(BaseSolver):
                     continue
 
                 visited.add(neighbor)
-                if not neighbor == self._ending:
+                if neighbor != self._ending:
                     self._visited_cells.append(neighbor)
 
                 new_path = path + [direction]

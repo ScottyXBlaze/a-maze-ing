@@ -8,9 +8,9 @@ from .base_solver import BaseSolver
 class AStarSolver(BaseSolver):
     """A Stars algorithm.
 
-    It is probably the most used algo to solve path efficiently. it gives the most
-    optimal path without checking all the cells of the maze, it is faster than
-    BFS because of his pathfinders method and can be easily implemented
+    It is probably the most used algo to solve path efficiently. it gives the
+    most optimal path without checking all the cells of the maze, it is faster
+    than BFS because of his pathfinders method and can be easily implemented
     with some easy math
 
     Args:
@@ -47,7 +47,7 @@ class AStarSolver(BaseSolver):
 
         heapq.heappush(open_set, (0 + self.heuristic(start), 0, start, []))
 
-        visited: set[tuple[int,int]] = set()
+        visited: set[tuple[int, int]] = set()
         self._visited_cells = []
 
         while open_set:
