@@ -1,9 +1,8 @@
 VENV = .venv
-BIN = ${VENV}/bin
-PY = $(BIN)/python3
-PIP = $(BIN)/pip
+PY = ${VENV}/bin/python3
 RM = rm -rf
 
+UV = uv
 REQUIREMENTS = requirements.txt
 
 C_RESET		= \033[0m
@@ -15,12 +14,11 @@ C_MAGENTA	= \033[035m
 ${VENV}:
 	@if [ ! -d ${VENV} ]; then \
 		echo "$(C_BLUE)Creating virtual environment...$(C_RESET)"; \
-		python3 -m venv ${VENV}; \
-		$(PIP) install --upgrade pip; \
-		$(PIP) install -r ${REQUIREMENTS}; \
+		${UV} venv ; \
+		${UV} pip install --upgrade pip; \
+		${UV} pip install -r ${REQUIREMENTS}; \
 		echo "${C_MAGENTA}Project dependencies installed${C_RESET}"; \
 	fi
-
 
 run: ${VENV}
 	@${PY} a_maze_ing.py config.conf

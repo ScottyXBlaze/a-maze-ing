@@ -4,6 +4,7 @@ import random
 import sys
 from typing import Any
 import multiprocessing
+import os
 
 try:
     import mlx
@@ -69,6 +70,13 @@ class Main:
 
     def __init__(self) -> None:
         """Every Initialization starts here."""
+        self.print_color = {
+            "RED": "\033[31m",
+            "GREEN": "\033[32m",
+            "YELLOW": "\033[33m",
+            "BLUE": "\033[34m",
+            "RESET": "\033[0m",
+        }
         self.m: Any = mlx.Mlx()
         self.config: InputParser.MazeConfig = self.get_input()
 
@@ -194,19 +202,25 @@ class Main:
             self.line_thickness -= 1
         return width, height
 
-    @staticmethod
-    def show_help() -> None:
+    def show_help(self) -> None:
         """Show help message."""
-        print("------------------------------------")
+        print(
+            f"{self.print_color["YELLOW"]}------------------------------------"
+        )
         print("=== Welcome to the world of maze ===")
-        print("------------------------------------")
-        print("      <<< Instruction: >>>")
-        print("S - Show/Hide path")
+        print(
+            f"------------------------------------{self.print_color["RESET"]}"
+        )
+        print(
+            f"{self.print_color["GREEN"]} "
+            + f"       <<< Instruction: >>>{self.print_color["RESET"]}"
+        )
+        print(f"{self.print_color["BLUE"]}S - Show/Hide path")
         print("G - Generate new maze")
         print("O - Write the output in a file")
         print("C - Change the color of the maze")
         print("A - Toggle path animation")
-        print("D - Toggle visited cell animation")
+        print(f"D - Toggle visited cell animation{self.print_color["RESET"]}")
         print("------------------------------------")
 
     def draw(
@@ -283,6 +297,10 @@ class Main:
             print("Usage: 'python3 a_maze_ing.py <config_file>'")
             sys.exit(1)
         else:
+            if os.name == "nt":
+                os.system("cls")
+            else:
+                os.system("clear")
             self.show_help()
             self.input_parsers = InputParser()
             result: InputParser.MazeConfig = self.input_parsers.load_config(
@@ -297,16 +315,25 @@ class Main:
         Args:
             config (InputParser.MazeConfig): The dictionary with the config
         """
-        print("        <<< Statistics: >>>")
-        print(f"Size:        | {config['WIDTH']}x{config['HEIGHT']}")
+        print(
+            f"{self.print_color["GREEN"]}      "
+            + f"  <<< Statistics: >>>{self.print_color["RESET"]}"
+        )
+        print(
+            f"{self.print_color["BLUE"]}Size:      "
+            + f"  | {config['WIDTH']}x{config['HEIGHT']}"
+        )
         print(f"Entry:       | {config['ENTRY']}")
         print(f"Exit:        | {config['EXIT']}")
         print(f"Animation:   | {config['ANIMATION']} by default")
         print(f"SEED:        | {config["SEED"]} (First maze)")
         print(f"Output file: | {config["OUTPUT_FILE"]}")
-        print(f"Algorithm:   | {config['ALGO']}")
+        print(f"Algorithm:   | {config['ALGO']}{self.print_color["RESET"]}")
         print("------------------------------------")
-        print("        <<< Notification: >>>")
+        print(
+            f"{self.print_color["GREEN"]}    "
+            + f"    <<< Notification: >>>{self.print_color["RESET"]}"
+        )
 
     def draw_cells(self, maze: list[list[str]], color: int) -> None:
         """Draw every cell on the window.
@@ -521,6 +548,10 @@ class Main:
         Args:
             _ (object): Nothing (just to avoid error with mlx)
         """
+        if os.name == "nt":
+            os.system("cls")
+        else:
+            os.system("clear")
         self.m.mlx_loop_exit(self.mlx_ptr)
 
     def new_maze(self) -> None:
@@ -660,4 +691,7 @@ if __name__ == "__main__":
         p.join()
     except KeyboardInterrupt:
         p.terminate()
-        print("\n=== Exiting... ===")
+        if os.name == "nt":
+            os.system("cls")
+        else:
+            os.system("clear")
