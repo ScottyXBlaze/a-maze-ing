@@ -10,6 +10,7 @@ C_GREEN		= \033[032m
 C_BLUE		= \033[034m
 C_MAGENTA	= \033[035m
 
+CACHE		= $(shell find . -name ".mypy_cache" -o -name "__pycache__" -d)
 
 ${VENV}:
 	@if [ ! -d ${VENV} ]; then \
@@ -30,11 +31,13 @@ debug: ${VENV}
 
 clean:
 	@echo "${C_BLUE}Removing temporary files or caches\n...${C_RESET}"
-	@${RM} .mypy_cache
-	@${RM} */__pycache__
-	@${RM} */*/__pycache__
-	@${RM} */*/*/__pycache__
+	@${RM} $(CACHE)
 	@echo "${C_GREEN}Our project environment is clean${C_RESET}"
+
+fclean: clean
+	@echo "${C_BLUE}Removing Virtual Environment${C_RESET}"
+	@${RM} $(VENV)
+
 
 lint: ${VENV}
 	@echo "${C_BLUE}Running flake8\n...${C_RESET}"
