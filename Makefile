@@ -1,5 +1,4 @@
 VENV = .venv
-PY = ${VENV}/bin/python3
 RM = rm -rf
 
 UV = uv
@@ -12,22 +11,15 @@ C_MAGENTA	= \033[035m
 
 CACHE		= $(shell find . -name ".mypy_cache" -o -name "__pycache__" -d)
 
-${VENV}:
-	@if [ ! -d ${VENV} ]; then \
-		echo "$(C_BLUE)Creating virtual environment...$(C_RESET)"; \
-		${UV} venv ; \
-		${UV} pip install --upgrade pip; \
-		${UV} pip install -r ${REQUIREMENTS}; \
-		echo "${C_MAGENTA}Project dependencies installed${C_RESET}"; \
-	fi
 
-run: ${VENV}
-	@${PY} a_maze_ing.py config.conf
+run:
+	@$(UV) run a_maze_ing.py config.conf
 
-install: ${VENV}
+install:
+	uv sync
 
-debug: ${VENV}
-	@${PY} -m pdb a_maze_ing.py config.conf
+debug:
+	@$(UV) run python3 -m pdb a_maze_ing.py config.conf
 
 clean:
 	@echo "${C_BLUE}Removing temporary files or caches\n...${C_RESET}"
@@ -39,7 +31,7 @@ fclean: clean
 	@${RM} $(VENV)
 
 
-lint: ${VENV}
+lint:
 	@echo "${C_BLUE}Running flake8\n...${C_RESET}"
 	@${PY} -m flake8 . --exclude=${VENV}
 	@echo "${C_BLUE}Running mypy --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs\n...${C_BLUE}"
