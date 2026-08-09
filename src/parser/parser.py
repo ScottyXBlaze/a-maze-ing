@@ -1,4 +1,8 @@
-"""Module that contain a converter parser that convert a string into a value."""
+"""
+Module that contain a converter parser.
+
+It converts string into value.
+"""
 
 from pathlib import Path
 from typing import Any
@@ -57,7 +61,10 @@ class Converter:
 
 
 class Parser:
+    """Parser class for The maze Config."""
+
     def __init__(self) -> None:
+        """Everything starts here."""
         self.converter = Converter()
         self.default_config = {
             "WIDTH": 20,
@@ -71,7 +78,7 @@ class Parser:
             "ALGO": "AUTO",
         }
 
-    def load_config(self, path) -> MazeConfig:
+    def load_config(self, path: str) -> MazeConfig:
         """Load the configuration in the path.
 
         Args:
@@ -82,7 +89,7 @@ class Parser:
               if there is an error
         """
         config_path = Path(path)
-        config = {}
+        config: dict[str, Any] = {}
         try:
             with config_path.open("r") as file:
                 for line in file:
@@ -102,6 +109,13 @@ class Parser:
             return MazeConfig.model_validate(self.default_config)
 
     def parse_line(self, line: str, config: dict[str, Any]) -> None:
+        """
+        Parse a line and add it into the configuration file.
+
+        Args:
+            line (str): The line to parse.
+            config (dict[str, Any]): The dictionnary to add the config.
+        """
         if line.strip().startswith("#") or line.strip() == "":
             return
         key, value = [a.strip() for a in line.split("=", 1)]

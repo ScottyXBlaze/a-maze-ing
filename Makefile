@@ -33,10 +33,10 @@ fclean: clean
 
 lint:
 	@echo "${C_BLUE}Running flake8\n...${C_RESET}"
-	@${PY} -m flake8 . --exclude=${VENV}
+	@${UV} run python3 -m flake8 . --exclude=${VENV}
 	@echo "${C_BLUE}Running mypy --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs\n...${C_BLUE}"
 	
-	@${PY} -m mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
+	@${UV} run python3 -m mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 	@echo "${C_BLUE}Everything is safe${C_RESET}"
 
 lint-strict: ${VENV}

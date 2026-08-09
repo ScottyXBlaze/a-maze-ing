@@ -5,5 +5,6 @@ from .parser import MazeConfig, Parser
 
 __all__: list[str] = [
     "InputParser",
-    "MazeConfig"
+    "MazeConfig",
+    "Parser"
 ]

@@ -6,6 +6,13 @@ from pydantic import BaseModel, Field, model_validator
 
 
 class MazeConfig(BaseModel):
+    """
+    Model for Maze configuration.
+
+    It contains every variable imported from the config file
+    and validate them with pydantic features like Field and model_validator.
+    """
+
     WIDTH: int = Field(gt=0, le=200)
     HEIGHT: int = Field(gt=0, le=100)
     ENTRY: tuple[int, int]
@@ -18,6 +25,7 @@ class MazeConfig(BaseModel):
 
     @model_validator(mode="after")
     def validate_coord(self) -> Self:
+        """Validate the coordinate value of the maze."""
         if not (
             0 <= self.ENTRY[0] < self.WIDTH
             and 0 <= self.ENTRY[1] < self.HEIGHT
@@ -35,6 +43,7 @@ class MazeConfig(BaseModel):
 
     @model_validator(mode="after")
     def validate_size(self) -> Self:
+        """Validate the size of the maze."""
         if self.WIDTH <= 8 or self.HEIGHT <= 6:
             print("      <<< Warning: >>>")
             print(
@@ -54,6 +63,7 @@ class MazeConfig(BaseModel):
 
     @model_validator(mode="after")
     def validate_others(self) -> Self:
+        """Validate other config value like output file and algoritm."""
         if self.OUTPUT_FILE.strip() == "":
             raise ValueError("Empty string with the output file")
         if self.ALGO not in ["DFS", "BFS", "ASTAR", "AUTO"]:
