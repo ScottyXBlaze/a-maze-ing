@@ -1,10 +1,10 @@
 """Module that contain the main program for the a-maze-ing."""
 
+import multiprocessing
+import os
 import random
 import sys
 from typing import Any
-import multiprocessing
-import os
 
 try:
     import mlx
@@ -15,11 +15,11 @@ except ImportError as e:
 
 try:
     from mazegen import (
-        MazeGenerator,
-        DFSSolver,
-        BFSSolver,
         AStarSolver,
         BaseSolver,
+        BFSSolver,
+        DFSSolver,
+        MazeGenerator,
     )
 except ImportError as e:
     print(f"[Error] {e}")
@@ -30,7 +30,7 @@ except ImportError as e:
     sys.exit(1)
 
 try:
-    from src import InputParser
+    from src import InputParser, Parser
 except ImportError as e:
     print(f"[Error] importing utils from 'src/': {e}")
     sys.exit(1)
@@ -78,7 +78,8 @@ class Main:
             "RESET": "\033[0m",
         }
         self.m: Any = mlx.Mlx()
-        self.config: InputParser.MazeConfig = self.get_input()
+        self.parser = Parser()
+        self.config = self.parser.load_config(sys.argv[1])
 
         self.mlx_ptr: Any = self.m.mlx_init()
         self.width, self.height = self.get_window_size()
@@ -104,11 +105,11 @@ class Main:
         self.showed_visited = 0
 
         self.maze_generator = MazeGenerator(
-            (self.config["WIDTH"], self.config["HEIGHT"]),
-            perfect=self.config["PERFECT"],
+            (self.config.WIDTH, self.config.HEIGHT),
+            perfect=self.config.PERFECT,
         )
         self.maze: list[list[str]] = self.maze_generator.generate_maze(
-            seed=self.config["SEED"]
+            seed=self.config.SEED
         )
 
         self.maze_solver = self.get_algorithm()
@@ -167,18 +168,18 @@ class Main:
             BaseSolver: The class of the solver
         """
         entry_point: tuple[int, int] = (
-            self.config["ENTRY"][1],
-            self.config["ENTRY"][0],
+            self.config.ENTRY[1],
+            self.config.ENTRY[0],
         )
         exit_point: tuple[int, int] = (
-            self.config["EXIT"][1],
-            self.config["EXIT"][0],
+            self.config.EXIT[1],
+            self.config.EXIT[0],
         )
-        if self.config["ALGO"] == "DFS":
+        if self.config.ALGO == "DFS":
             return DFSSolver(self.maze, entry_point, exit_point)
-        elif self.config["ALGO"] == "BFS":
+        elif self.config.ALGO == "BFS":
             return BFSSolver(self.maze, entry_point, exit_point)
-        elif self.config["ALGO"] == "ASTAR":
+        elif self.config.ALGO == "ASTAR":
             return AStarSolver(self.maze, entry_point, exit_point)
         else:
             return AStarSolver(self.maze, entry_point, exit_point)
@@ -190,13 +191,13 @@ class Main:
             tuple[int, int]: width, height
         """
         self.cell_size = 40
-        width: int = self.config["WIDTH"] * self.cell_size + 2
-        height: int = self.config["HEIGHT"] * self.cell_size + 2
+        width: int = self.config.WIDTH * self.cell_size + 2
+        height: int = self.config.HEIGHT * self.cell_size + 2
         (_, w, h) = self.m.mlx_get_screen_size(self.mlx_ptr)
         while height > (h - 250) or width > (w - 250):
             self.cell_size -= 1
-            width = self.config["WIDTH"] * self.cell_size + 2
-            height = self.config["HEIGHT"] * self.cell_size + 2
+            width = self.config.WIDTH * self.cell_size + 2
+            height = self.config.HEIGHT * self.cell_size + 2
         self.line_thickness = 10
         while self.cell_size // 2 < self.line_thickness + 1:
             self.line_thickness -= 1
@@ -360,15 +361,15 @@ class Main:
             )
         self.color_cell(
             (
-                self.config["ENTRY"][0] * self.cell_size,
-                self.config["ENTRY"][1] * self.cell_size,
+                self.config.ENTRY[0] * self.cell_size,
+                self.config.ENTRY[1] * self.cell_size,
             ),
             rgba(0, 0, 255),
         )
         self.color_cell(
             (
-                self.config["EXIT"][0] * self.cell_size,
-                self.config["EXIT"][1] * self.cell_size,
+                self.config.EXIT[0] * self.cell_size,
+                self.config.EXIT[1] * self.cell_size,
             ),
             rgba(255, 0, 255),
         )
@@ -380,8 +381,8 @@ class Main:
             path (str): the path you want to follow
             color (int): the color of the path
         """
-        x: int = self.config["ENTRY"][0] * self.cell_size
-        y: int = self.config["ENTRY"][1] * self.cell_size
+        x: int = self.config.ENTRY[0] * self.cell_size
+        y: int = self.config.ENTRY[1] * self.cell_size
         path_color: int = color
 
         start_center: tuple[int, int] = self.cell_center((x, y))
@@ -407,7 +408,7 @@ class Main:
                 path_color,
                 self.line_thickness,
             )
-            if self.config["ANIMATION"]:
+            if self.config.ANIMATION:
                 self.m.mlx_do_sync(self.mlx_ptr)
 
     def cell_center(self, pos: tuple[int, int]) -> tuple[int, int]:
@@ -525,10 +526,10 @@ class Main:
                 maze += cell
             maze += "\n"
         entry = (
-            str(self.config["ENTRY"][0]) + "," + str(self.config["ENTRY"][1])
+            str(self.config.ENTRY[0]) + "," + str(self.config.ENTRY[1])
         )
         exit_point = (
-            str(self.config["EXIT"][0]) + "," + str(self.config["EXIT"][1])
+            str(self.config.EXIT[0]) + "," + str(self.config.EXIT[1])
         )
         try:
             with open(file_path or "maze.txt", "w") as f:
@@ -585,7 +586,7 @@ class Main:
 
     def give_output_file(self) -> None:
         """Give the output file with the OUTPUT_FILE in the config."""
-        self.get_maze_output(self.config["OUTPUT_FILE"])
+        self.get_maze_output(self.config.OUTPUT_FILE)
 
     def change_color(self) -> None:
         """Change the color of the cell and path."""
@@ -610,9 +611,9 @@ class Main:
 
     def toggle_animation(self) -> None:
         """Toggle animation with on and off."""
-        self.config["ANIMATION"] = not self.config["ANIMATION"]
+        self.config.ANIMATION = not self.config.ANIMATION
         print("[NOTIF] ")
-        print(f"Animation [{"on" if self.config["ANIMATION"] else "off"}]!")
+        print(f"Animation [{"on" if self.config.ANIMATION else "off"}]!")
 
     def toggle_visited_cell(self) -> None:
         """Toggle visited cell path."""
@@ -636,7 +637,7 @@ class Main:
                 cell[0] * self.cell_size,
             )
             self.color_cell(tmp, color)
-            if self.config["ANIMATION"]:
+            if self.config.ANIMATION:
                 self.m.mlx_do_sync(self.mlx_ptr)
 
     def key_pressed(self, keynum: int, _: object) -> None:
