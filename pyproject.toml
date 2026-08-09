@@ -11,6 +11,7 @@ dependencies = [
     "mlx",
     "mypy==1.20.1",
     "poetry==2.3.4",
+    "pydantic>=2.13.4",
 ]
 
 [tool.uv.sources]
